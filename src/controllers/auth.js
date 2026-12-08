@@ -88,10 +88,14 @@ class AuthController {
 
   async login(req, res, next) {
     try {
-      const { username, password, method } = req.body;
+      const { username, password, adminOnly } = req.body;
 
       if (!username) {
         return ResponseUtil.error(res, 'Username wajib diisi', 400);
+      }
+
+      if (adminOnly && !password) {
+        return ResponseUtil.error(res, 'Password wajib diisi', 400);
       }
 
       const user = await User.findOne({ where: { username } });
@@ -99,12 +103,16 @@ class AuthController {
         return ResponseUtil.error(res, 'Pengguna tidak ditemukan atau tidak aktif', 404);
       }
 
-      // Jika password disertakan, verifikasi password
-      if (password) {
-        const isValidPassword = await user.matchPassword(password);
+      // Jika password disertakan atau adminOnly, verifikasi password
+      if (password || adminOnly) {
+        const isValidPassword = await user.matchPassword(password || '');
         if (!isValidPassword) {
-          return ResponseUtil.error(res, 'Password salah', 401);
+          return ResponseUtil.error(res, 'Username atau password salah', 401);
         }
+      }
+
+      if (adminOnly && user.role !== 'admin') {
+        return ResponseUtil.error(res, 'Akses ditolak. Akun ini bukan admin.', 403);
       }
 
       const token = jwt.sign(
@@ -121,6 +129,7 @@ class AuthController {
         name: user.name,
         username: user.username,
         email: user.email,
+        role: user.role,
         registeredMethods: user.registeredMethods,
         token: token
       };
@@ -145,10 +154,42 @@ class AuthController {
   async getAllUsers(req, res, next) {
     try {
       const users = await User.findAll({
-        attributes: ['id', 'name', 'username', 'email', 'registeredMethods', 'createdAt', 'lastLogin'],
+        attributes: ['id', 'name', 'username', 'email', 'role', 'registeredMethods', 'faceData', 'isActive', 'createdAt', 'lastLogin'],
         order: [['createdAt', 'DESC']]
       });
-      return ResponseUtil.success(res, 'Daftar pengguna berhasil diambil', users);
+
+      const sanitizedUsers = users.map(u => ({
+        id: u.id,
+        name: u.name,
+        username: u.username,
+        email: u.email,
+        role: u.role,
+        registeredMethods: u.registeredMethods,
+        hasFace: !!(u.faceData && u.faceData.descriptor),
+        isActive: u.isActive,
+        createdAt: u.createdAt,
+        lastLogin: u.lastLogin
+      }));
+
+      return ResponseUtil.success(res, 'Daftar pengguna berhasil diambil', sanitizedUsers);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async deleteUser(req, res, next) {
+    try {
+      const { id } = req.params;
+      const user = await User.findByPk(id);
+      if (!user) {
+        return ResponseUtil.error(res, 'Pengguna tidak ditemukan', 404);
+      }
+
+      const { Attendance } = require('../models');
+      await Attendance.destroy({ where: { userId: id } });
+      await user.destroy();
+
+      return ResponseUtil.success(res, `Pengguna "${user.name}" beserta riwayatnya berhasil dihapus.`);
     } catch (error) {
       next(error);
     }

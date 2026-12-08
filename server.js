@@ -23,6 +23,9 @@ app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 
 // Static frontend
 app.use(express.static(path.join(__dirname, 'public')));
+app.get('/face-test.html', (req, res) => {
+  res.sendFile(path.join(__dirname, 'face-test.html'));
+});
 
 // Health check endpoint
 app.get('/api/health', async (req, res) => {

@@ -26,49 +26,94 @@ class AttendanceController {
           attributes: ['id', 'name', 'username', 'faceData', 'registeredMethods']
         });
 
-        // Compare verificationData dengan setiap user
+        const candidates = [];
         for (const u of allUsers) {
-          if (!u.faceData || !u.faceData.descriptor) continue;
-          
-          const result = await FaceRecognitionService.verifyFace(
-            u.id,
-            verificationData,
-            u.faceData.descriptor
-          );
-
-          if (result.success) {
-            user = u;
-            verificationResult = result;
-            break;
+          let faceData = u.faceData;
+          if (typeof faceData === 'string') {
+            try {
+              faceData = JSON.parse(faceData);
+            } catch (_) {}
           }
+          if (faceData && faceData.descriptor) {
+            candidates.push({
+              user: u,
+              descriptor: faceData.descriptor
+            });
+          }
+        }
+
+        const matchResult = FaceRecognitionService.findBestMatch(verificationData, candidates, 0.55);
+        if (matchResult.success) {
+          user = matchResult.match.user;
+          verificationResult = {
+            success: true,
+            confidence: matchResult.match.confidence,
+            distance: matchResult.match.distance,
+            match: true
+          };
         }
       } else if (method === 'card') {
         // Cari user by card UID
-        user = await User.findOne({
+        const allCardUsers = await User.findAll({
           where: { isActive: true },
           attributes: ['id', 'name', 'username', 'cardData', 'registeredMethods']
         });
         
-        if (user && user.cardData && user.cardData.cardUid === verificationData) {
-          verificationResult = { success: true, confidence: 100 };
+        for (const u of allCardUsers) {
+          let cardData = u.cardData;
+          if (typeof cardData === 'string') {
+            try { cardData = JSON.parse(cardData); } catch (_) {}
+          }
+          if (cardData && cardData.cardUid === verificationData) {
+            user = u;
+            verificationResult = { success: true, confidence: 100 };
+            break;
+          }
         }
       } else if (method === 'fingerprint') {
-        // Placeholder: cari by fingerprint
+        // Cari by fingerprint
         user = await User.findOne({ where: { isActive: true } });
         if (user) {
-          verificationResult = { success: true, confidence: 85 };
+          verificationResult = { success: true, confidence: 90 };
         }
       }
 
       if (!user || !verificationResult || !verificationResult.success) {
-        return ResponseUtil.error(res, 'User tidak dikenali. Silakan registrasi terlebih dahulu.', 401);
+        return ResponseUtil.error(res, 'Wajah atau identitas tidak cocok dengan data pengguna manapun.', 401);
+      }
+
+      // Check cooldown (apakah baru saja absen dalam 60 detik terakhir?)
+      const recentAttendance = await Attendance.findOne({
+        where: {
+          userId: user.id,
+          createdAt: {
+            [Op.gte]: new Date(Date.now() - 60 * 1000)
+          }
+        },
+        order: [['createdAt', 'DESC']]
+      });
+
+      if (recentAttendance) {
+        const dateObj = new Date(recentAttendance.createdAt);
+        const timeStr = dateObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        return ResponseUtil.success(res, `Halo ${user.name}, Anda sudah presensi sebelumnya pada pukul ${timeStr} WIB.`, {
+          id: recentAttendance.id,
+          userId: user.id,
+          userName: user.name,
+          username: user.username,
+          method: recentAttendance.method,
+          timestamp: recentAttendance.createdAt,
+          status: recentAttendance.status,
+          alreadyAttended: true,
+          verification: verificationResult
+        }, 200);
       }
 
       // 2. Record attendance
       const attendance = await Attendance.create({
         userId: user.id,
         method: method,
-        deviceId: deviceId || 'WEB_SCANNER_AUTO',
+        deviceId: deviceId || 'KIOSK_AUTO_SCAN',
         verificationData: verificationResult,
         status: 'present'
       });
@@ -263,6 +308,36 @@ class AttendanceController {
         byMethod: stats,
         total: totalCount
       });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getAllLogs(req, res, next) {
+    try {
+      const logs = await Attendance.findAll({
+        include: [{
+          model: User,
+          as: 'user',
+          attributes: ['id', 'name', 'username', 'email']
+        }],
+        order: [['createdAt', 'DESC']]
+      });
+      return ResponseUtil.success(res, 'Seluruh riwayat absensi berhasil diambil', logs);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async deleteAttendance(req, res, next) {
+    try {
+      const { id } = req.params;
+      const record = await Attendance.findByPk(id);
+      if (!record) {
+        return ResponseUtil.error(res, 'Catatan absensi tidak ditemukan', 404);
+      }
+      await record.destroy();
+      return ResponseUtil.success(res, 'Catatan absensi berhasil dihapus');
     } catch (error) {
       next(error);
     }

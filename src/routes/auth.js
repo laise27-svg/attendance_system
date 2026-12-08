@@ -7,6 +7,7 @@ const { authenticateToken } = require('../middleware/auth');
 router.post('/register', (req, res, next) => AuthController.register(req, res, next));
 router.post('/login', (req, res, next) => AuthController.login(req, res, next));
 router.get('/users', (req, res, next) => AuthController.getAllUsers(req, res, next));
+router.delete('/users/:id', (req, res, next) => AuthController.deleteUser(req, res, next));
 
 // Protected routes
 router.get('/me', authenticateToken, (req, res, next) => AuthController.getCurrentUser(req, res, next));

@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Attendance System - Solusi Absensi Modern</title>
-    <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.min.js"></script>
+    <title>absensuy - Sistem Presensi Modern</title>
+    <script src="/assets/face-api.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -29,1136 +29,1208 @@
         }
 
         body {
-            background: #fff;
+            background: var(--background);
+            color: var(--text-primary);
             min-height: 100vh;
-            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
         }
 
         /* Top Bar */
-        .top-bar {
-            background: var(--primary);
-            color: white;
-            padding: 8px 0;
-            font-size: 13px;
-            text-align: center;
-        }
-
-        /* Header Navigation */
         .header {
-            background: white;
-            padding: 16px 0;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
-            z-index: 100;
+            z-index: 50;
         }
 
-        .header-content {
+        .header-container {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 0 24px;
+            padding: 14px 24px;
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            align-items: center;
+            gap: 16px;
         }
 
-        .logo {
-            font-size: 24px;
-            font-weight: 700;
-            color: var(--primary);
+        .logo-group {
             display: flex;
             align-items: center;
-            gap: 8px;
-        }
-
-        .nav-menu {
-            display: flex;
-            gap: 32px;
-            align-items: center;
-        }
-
-        .nav-menu a {
-            color: var(--text-primary);
+            gap: 10px;
             text-decoration: none;
-            font-size: 15px;
-            font-weight: 500;
-            transition: color 0.2s;
         }
 
-        .nav-menu a:hover {
-            color: var(--primary);
-        }
-
-        .btn-sign-in {
-            background: transparent;
-            border: 2px solid var(--primary);
-            color: var(--primary);
-            padding: 8px 20px;
-            border-radius: 6px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .btn-sign-in:hover {
-            background: var(--primary);
-            color: white;
-        }
-
-        /* Hero Section */
-        .hero {
-            position: relative;
-            height: 600px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            background: linear-gradient(135deg, rgba(30, 58, 138, 0.95) 0%, rgba(37, 99, 235, 0.9) 50%, rgba(99, 102, 241, 0.85) 100%),
-                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><rect fill="%23334155" width="1200" height="600"/></svg>');
-            background-size: cover;
-            background-position: center;
-        }
-
-        .hero-overlay {
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at 30% 50%, rgba(59, 130, 246, 0.3) 0%, transparent 50%);
-        }
-
-        .hero-content {
-            position: relative;
-            z-index: 2;
-            text-align: center;
-            color: white;
-            max-width: 800px;
-            padding: 0 24px;
-        }
-
-        .hero-content h1 {
-            font-size: 56px;
+        .brand-text h1 {
+            font-size: 22px;
             font-weight: 800;
+            color: var(--primary);
             line-height: 1.1;
-            margin-bottom: 16px;
-            letter-spacing: -1px;
+            letter-spacing: -0.5px;
         }
 
-        .hero-content p {
-            font-size: 20px;
-            margin-bottom: 32px;
-            opacity: 0.95;
-            font-weight: 400;
+        .brand-text p {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 500;
         }
 
-        .btn-cta {
-            background: var(--accent-red);
-            color: white;
+        .header-nav {
+            display: flex;
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .nav-btn {
+            background: transparent;
             border: none;
-            padding: 16px 40px;
-            font-size: 16px;
-            font-weight: 700;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s;
-            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
-        }
-
-        .btn-cta:hover {
-            background: #dc2626;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5);
-        }
-
-        /* Section Wrapper */
-        .section {
-            padding: 80px 24px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .section-header {
-            text-align: center;
-            margin-bottom: 60px;
-        }
-
-        .section-subtitle {
-            color: var(--primary);
+            padding: 8px 18px;
             font-size: 14px;
             font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 12px;
-        }
-
-        .section-title {
-            font-size: 40px;
-            font-weight: 700;
-            color: var(--text-primary);
-            line-height: 1.2;
-        }
-
-        /* Features Grid */
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 32px;
-        }
-
-        .feature-card {
-            text-align: center;
-            padding: 32px 20px;
-            border-radius: 12px;
-            transition: all 0.3s;
+            color: var(--text-secondary);
+            border-radius: 7px;
             cursor: pointer;
-        }
-
-        .feature-card:hover {
-            background: var(--background);
-            transform: translateY(-4px);
-        }
-
-        .feature-icon {
-            width: 80px;
-            height: 80px;
-            margin: 0 auto 20px;
-            background: linear-gradient(135deg, var(--primary) 0%, #3b82f6 100%);
-            border-radius: 50%;
+            transition: all 0.2s ease;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 36px;
-            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
         }
 
-        .feature-icon img {
-            width: 36px;
-            height: 36px;
-            filter: brightness(0) invert(1);
-        }
-
-        .feature-card:first-child .feature-icon {
-            background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
-            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.25);
-        }
-
-        .feature-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 8px;
-        }
-
-        .feature-desc {
-            font-size: 14px;
-            color: var(--text-secondary);
-            line-height: 1.6;
-        }
-
-        /* Feature Details */
-        .feature-detail {
-            background: var(--background);
-            border-radius: 16px;
-            padding: 40px;
-            margin-top: 40px;
-            display: flex;
-            align-items: center;
-            gap: 40px;
-        }
-
-        .feature-detail-icon {
-            width: 80px;
-            height: 80px;
-            background: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-        }
-
-        .feature-detail-icon img {
-            width: 40px;
-            height: 40px;
-            filter: brightness(0) invert(1);
-        }
-
-        .feature-detail-content h3 {
-            font-size: 24px;
-            margin-bottom: 12px;
+        .nav-btn:hover {
             color: var(--text-primary);
         }
 
-        .feature-detail-content p {
-            color: var(--text-secondary);
-            line-height: 1.7;
-            margin-bottom: 16px;
-        }
-
-        .btn-learn {
+        .nav-btn.active {
+            background: var(--surface);
             color: var(--primary);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .header-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .live-clock {
+            font-size: 13px;
+            color: var(--text-secondary);
             font-weight: 600;
-            font-size: 15px;
-            text-decoration: none;
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+            display: none;
+        }
+
+        @media (min-width: 860px) {
+            .live-clock {
+                display: block;
+            }
+        }
+
+        .status-pill {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-        }
-
-        /* Solutions Grid */
-        .solutions-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 32px;
-            margin-top: 48px;
-        }
-
-        .solution-card {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            overflow: hidden;
-            transition: all 0.3s;
-            cursor: pointer;
-        }
-
-        .solution-card:hover {
-            box-shadow: 0 12px 40px rgba(0,0,0,0.12);
-            transform: translateY(-4px);
-        }
-
-        .solution-img {
-            width: 100%;
-            height: 200px;
-            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 80px;
-        }
-
-        .solution-content {
-            padding: 24px;
-        }
-
-        .solution-badge {
-            display: inline-block;
-            background: #dbeafe;
-            color: var(--primary);
-            padding: 4px 12px;
-            border-radius: 12px;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: 20px;
             font-size: 12px;
             font-weight: 600;
-            margin-bottom: 12px;
+            background: #dcfce7;
+            color: var(--success);
+            border: 1px solid #bbf7d0;
         }
 
-        .solution-title {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 8px;
-        }
-
-        .solution-desc {
-            font-size: 14px;
-            color: var(--text-secondary);
-            line-height: 1.6;
-            margin-bottom: 16px;
-        }
-
-        /* Modal System */
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.6);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            animation: fadeIn 0.2s ease;
-        }
-
-        .modal.active {
-            display: flex;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        .modal-content {
-            background: white;
-            border-radius: 16px;
-            width: 100%;
-            max-width: 540px;
-            max-height: 90vh;
-            overflow-y: auto;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-            animation: slideUp 0.3s ease;
-        }
-
-        @keyframes slideUp {
-            from { transform: translateY(20px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-
-        .modal-header {
-            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
-            color: white;
-            padding: 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .modal-close {
-            background: none;
-            border: none;
-            color: white;
-            font-size: 28px;
-            cursor: pointer;
-            padding: 0;
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
             border-radius: 50%;
-            transition: background 0.2s;
+            display: inline-block;
         }
 
-        .modal-close:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        .modal-body {
-            padding: 24px;
-        }
-
-        .nav {
-            display: flex;
-            background: var(--background);
-            border-bottom: 1px solid var(--border);
-            border-radius: 8px;
-            overflow: hidden;
-            margin-bottom: 24px;
-        }
-
-        .nav button {
+        /* Main Container */
+        .main-container {
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 24px 40px;
+            width: 100%;
             flex: 1;
-            padding: 14px;
-            border: none;
-            background: none;
-            cursor: pointer;
-            font-size: 15px;
+        }
+
+        /* Notifications & Alerts */
+        #alert-container {
+            margin-bottom: 20px;
+        }
+
+        .alert {
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 14px;
             font-weight: 500;
-            color: var(--text-secondary);
-            transition: all 0.2s ease;
-            position: relative;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            transition: opacity 0.3s ease;
         }
 
-        .nav button.active {
-            color: var(--primary);
-            font-weight: 600;
-            background: var(--surface);
+        .alert.success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
         }
 
-        .nav button.active::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: var(--primary);
+        .alert.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
         }
 
+        .alert.warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .alert.info {
+            background: #e0f2fe;
+            color: #075985;
+            border: 1px solid #bae6fd;
+        }
+
+        /* Tab Content */
         .tab-content {
             display: none;
+            animation: fadeIn 0.25s ease;
         }
 
         .tab-content.active {
             display: block;
-            animation: fadeIn 0.25s ease;
         }
 
-        .form-group {
-            margin-bottom: 18px;
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        .form-group label {
-            display: block;
-            margin-bottom: 6px;
-            font-size: 13px;
-            font-weight: 600;
+        /* Cards & Grid Layout */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+            .header-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .header-nav {
+                justify-content: center;
+            }
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
             color: var(--text-primary);
         }
 
-        .form-group input {
-            width: 100%;
-            padding: 11px 14px;
-            border: 1.5px solid var(--border);
-            border-radius: 8px;
-            font-size: 15px;
-            transition: all 0.2s ease;
+        .card-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 2px;
         }
 
-        .form-group input:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-        }
-
+        /* Method Selector */
         .method-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
+            gap: 10px;
             margin-bottom: 20px;
         }
 
         .method-card {
             background: var(--background);
-            border: 2px solid var(--border);
+            border: 1.5px solid var(--border);
             border-radius: 10px;
             padding: 14px 10px;
             text-align: center;
             cursor: pointer;
             transition: all 0.2s ease;
             user-select: none;
-            position: relative;
         }
 
         .method-card:hover {
-            transform: translateY(-2px);
-            border-color: #cbd5e1;
+            border-color: var(--primary);
+            background: #eff6ff;
         }
 
         .method-card.selected {
+            background: #eff6ff;
             border-color: var(--primary);
-            background: rgba(37, 99, 235, 0.06);
+            box-shadow: 0 0 0 1px var(--primary);
         }
 
-        .method-card.selected::before {
-            content: '✓';
-            position: absolute;
-            top: 6px;
-            right: 8px;
-            font-size: 11px;
-            font-weight: bold;
-            color: var(--primary);
-        }
-
-        .method-icon-small {
-            width: 48px;
-            height: 48px;
-            margin: 0 auto 8px;
-            background: var(--surface);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 22px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.06);
-        }
-
-        .method-title-small {
+        .method-card .method-title-small {
             font-size: 13px;
             font-weight: 600;
             color: var(--text-primary);
         }
 
-        .scanner-container {
-            border: 2px dashed var(--border);
-            border-radius: 12px;
-            padding: 20px;
-            text-align: center;
-            background: var(--background);
-            margin-bottom: 20px;
+        .method-card.selected .method-title-small {
+            color: var(--primary);
+            font-weight: 700;
         }
 
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text-primary);
+            background: var(--surface);
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .form-input:disabled {
+            background: var(--background);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+        }
+
+        /* Camera Box */
         .video-box {
             position: relative;
-            width: 100%;
-            height: 220px;
             background: #0f172a;
-            border-radius: 8px;
+            border-radius: 12px;
             overflow: hidden;
+            width: 100%;
+            aspect-ratio: 4/3;
+            max-height: 400px;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 12px 0;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.3);
         }
 
-        .video-box video {
+        video, canvas {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            display: block;
             transform: scaleX(-1);
-        }
-
-        .video-box canvas {
-            display: none;
         }
 
         .face-target {
             position: absolute;
-            width: 140px;
-            height: 170px;
-            border: 2px dashed rgba(59, 130, 246, 0.8);
+            width: 220px;
+            height: 270px;
+            border: 2px dashed rgba(255, 255, 255, 0.6);
             border-radius: 50% 50% 45% 45%;
             pointer-events: none;
-            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.25);
         }
 
         .scan-laser {
             position: absolute;
-            top: 0;
             left: 0;
             right: 0;
             height: 2px;
-            background: #3b82f6;
-            box-shadow: 0 0 10px #3b82f6;
-            animation: scanMove 2s infinite ease-in-out;
-            display: none;
+            background: linear-gradient(90deg, transparent, #38bdf8, var(--primary), #38bdf8, transparent);
+            box-shadow: 0 0 10px 2px rgba(56, 189, 248, 0.7);
+            animation: scanAnim 2.5s ease-in-out infinite alternate;
+            pointer-events: none;
         }
 
-        @keyframes scanMove {
-            0% { top: 15%; opacity: 0.2; }
-            50% { top: 85%; opacity: 1; }
-            100% { top: 15%; opacity: 0.2; }
+        @keyframes scanAnim {
+            0% { top: 15%; }
+            100% { top: 85%; }
         }
 
-        .fingerprint-touch-area {
-            width: 120px;
-            height: 120px;
-            margin: 15px auto;
-            background: #eff6ff;
-            border: 2px dashed var(--primary);
-            border-radius: 50%;
+        #face-status {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(4px);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.15);
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        .camera-actions {
             display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 54px;
-            cursor: pointer;
-            transition: all 0.2s ease;
+            gap: 10px;
+            margin-top: 14px;
         }
 
-        .fingerprint-touch-area:hover {
-            transform: scale(1.05);
-            background: #dbeafe;
-        }
-
-        .fingerprint-touch-area.scanning {
-            animation: pulseSensor 1s infinite alternate;
-        }
-
-        @keyframes pulseSensor {
-            from { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4); }
-            to { box-shadow: 0 0 0 16px rgba(37, 99, 235, 0); }
-        }
-
-        .card-rfid-area {
-            padding: 24px 16px;
-            background: #eff6ff;
-            border: 2px dashed var(--primary);
+        /* Interactive Sensor Zones */
+        .fingerprint-zone {
+            background: var(--background);
+            border: 2px dashed var(--border);
             border-radius: 12px;
-            margin: 15px 0;
+            padding: 44px 20px;
+            text-align: center;
             cursor: pointer;
             transition: all 0.2s ease;
+            user-select: none;
         }
 
-        .card-rfid-area:hover {
-            background: #dbeafe;
+        .fingerprint-zone:hover {
+            border-color: var(--primary);
+            background: #eff6ff;
         }
 
+        .sensor-tag {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .card-zone {
+            background: var(--background);
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .card-zone:hover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .card-badge {
+            background: #e2e8f0;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 6px 14px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-top: 10px;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+
+        /* Buttons */
         .btn {
-            width: 100%;
-            padding: 13px;
             background: var(--primary);
             color: white;
             border: none;
-            border-radius: 8px;
-            font-size: 15px;
+            padding: 12px 20px;
+            font-size: 14px;
             font-weight: 600;
+            border-radius: 8px;
             cursor: pointer;
             transition: all 0.2s ease;
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            width: 100%;
         }
 
         .btn:hover:not(:disabled) {
             background: var(--primary-dark);
-            transform: translateY(-1px);
             box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
         }
 
         .btn:disabled {
-            background: var(--secondary);
-            opacity: 0.7;
+            background: #94a3b8;
             cursor: not-allowed;
+            opacity: 0.7;
         }
 
         .btn-outline {
-            background: transparent;
-            color: var(--primary);
-            border: 1.5px solid var(--primary);
-            margin-top: 8px;
+            background: var(--surface);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border);
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .btn-outline:hover:not(:disabled) {
-            background: rgba(37, 99, 235, 0.05);
-            box-shadow: none;
+            border-color: var(--primary);
+            color: var(--primary);
+            background: #eff6ff;
         }
 
-        .alert {
-            padding: 12px 14px;
-            border-radius: 8px;
-            margin-bottom: 16px;
-            font-size: 13px;
-            line-height: 1.4;
-        }
-
-        .alert.success {
-            background: rgba(22, 163, 74, 0.1);
-            color: var(--success);
-            border: 1px solid rgba(22, 163, 74, 0.25);
-        }
-
-        .alert.error {
-            background: rgba(220, 38, 38, 0.1);
-            color: var(--error);
-            border: 1px solid rgba(220, 38, 38, 0.25);
-        }
-
-        .alert.warning {
-            background: rgba(217, 119, 6, 0.1);
-            color: var(--warning);
-            border: 1px solid rgba(217, 119, 6, 0.25);
-        }
-
-        .result-box {
-            background: #f0fdf4;
-            border: 1.5px solid #86efac;
-            border-radius: 10px;
+        /* Result Box */
+        .result-card {
+            margin-top: 18px;
             padding: 16px;
-            margin-top: 16px;
+            border-radius: 10px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
             display: none;
             animation: fadeIn 0.3s ease;
         }
 
-        .result-box.error-res {
+        .result-card.error-res {
             background: #fef2f2;
-            border-color: #fca5a5;
+            border-color: #fecaca;
         }
 
         .result-title {
+            font-size: 14px;
             font-weight: 700;
-            font-size: 15px;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
-        .result-content {
+        .result-details {
             font-size: 13px;
-            color: var(--text-primary);
-            line-height: 1.6;
+            color: var(--text-secondary);
             white-space: pre-line;
+            line-height: 1.5;
         }
 
+        /* Monitoring & Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .badge-success { background: #dcfce7; color: var(--success); }
+        .badge-warning { background: #fef3c7; color: var(--warning); }
+        .badge-primary { background: #eff6ff; color: var(--primary); }
+
+        .logs-list {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            background: var(--surface);
+            max-height: 480px;
+            overflow-y: auto;
+        }
+
+        .log-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+            transition: background 0.15s ease;
+        }
+
+        .log-row:last-child {
+            border-bottom: none;
+        }
+
+        .log-row:hover {
+            background: var(--background);
+        }
+
+        .log-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .log-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #eff6ff;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .log-meta {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* Loading Spinner */
         .loading-spinner {
             display: inline-block;
-            width: 16px;
-            height: 16px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255,255,255,0.3);
             border-radius: 50%;
-            border-top-color: white;
+            border-top-color: #fff;
             animation: spin 0.8s linear infinite;
+            margin-right: 8px;
         }
 
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
 
-        .log-item {
-            padding: 10px 12px;
-            border-bottom: 1px solid var(--border);
+        /* Admin Styles */
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
             font-size: 13px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            text-align: left;
         }
 
-        .log-item:last-child {
-            border-bottom: none;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 11px;
+        .admin-table th {
+            background: var(--background);
+            color: var(--text-secondary);
             font-weight: 600;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
         }
 
-        .badge-success { background: #dcfce7; color: #15803d; }
-        .badge-primary { background: #dbeafe; color: #1d4ed8; }
-
-        @media (max-width: 768px) {
-            .hero-content h1 {
-                font-size: 36px;
-            }
-            
-            .nav-menu {
-                display: none;
-            }
-
-            .features-grid,
-            .solutions-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .feature-detail {
-                flex-direction: column;
-                text-align: center;
-            }
+        .admin-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+            vertical-align: middle;
         }
+
+        .admin-table tr:hover td {
+            background: #f8fafc;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .btn-danger-outline {
+            background: transparent;
+            color: #ef4444;
+            border: 1px solid #fca5a5;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-danger-outline:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        .badge-danger { background: #fee2e2; color: #ef4444; }
+        .badge-secondary { background: #f1f5f9; color: #64748b; }
+
+        .pulse-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+            animation: pulseGreen 1.5s infinite;
+        }
+
+        @keyframes pulseGreen {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        .kiosk-status-card {
+            background: #f8fafc;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .kiosk-status-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: #eff6ff;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .subnav-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .subnav-btn {
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .subnav-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Compatibility Shim for Modal */
+        #system-modal { display: none !important; }
     </style>
 </head>
 <body>
-    <!-- Top Bar -->
-    <div class="top-bar">
-        ✨ Sistem Absensi Modern dengan AI Face Recognition • Fingerprint • RFID Support
-    </div>
 
-    <!-- Header -->
+    <!-- Header Navigation -->
     <header class="header">
-        <div class="header-content">
-            <div class="logo">
-                📱 AttendanceX
-            </div>
-            <nav class="nav-menu">
-                <a href="#features">Features</a>
-                <a href="#solutions">Solutions</a>
-                <a href="#about">About</a>
-                <a href="#contact">Contact</a>
-                <button class="btn-sign-in" onclick="openSystemModal()">Access System</button>
+        <div class="header-container">
+            <a href="javascript:void(0)" class="logo-group" onclick="handleBrandClick()" style="user-select: none; cursor: pointer;">
+                <div class="brand-text">
+                    <h1>absensuy</h1>
+                    <p>Sistem Presensi Karyawan Multi-Metode</p>
+                </div>
+            </a>
+
+            <!-- Nav Tabs -->
+            <nav class="header-nav" class="nav">
+                <button class="nav-btn active" id="nav-login" onclick="switchTab('login')">
+                    <span>Presensi</span>
+                </button>
+                <button class="nav-btn" id="nav-register" onclick="switchTab('register')">
+                    <span>Pendaftaran Karyawan</span>
+                </button>
+                <button class="nav-btn" id="nav-monitor" onclick="switchTab('monitor')">
+                    <span>Monitoring</span>
+                </button>
+                <button class="nav-btn" id="nav-admin" onclick="switchTab('admin')" style="display:none;">
+                    <span>Panel Admin</span>
+                </button>
             </nav>
+
+            <div class="header-meta">
+                <div class="live-clock" id="live-clock">--:--:-- WIB</div>
+                <div class="status-pill">
+                    <span class="status-dot"></span>
+                    <span>Sistem Aktif</span>
+                </div>
+            </div>
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-overlay"></div>
-        <div class="hero-content">
-            <h1>Attendance & HR Solutions</h1>
-            <p>Sistem absensi multi-metode untuk perusahaan modern</p>
-            <button class="btn-cta" onclick="openSystemModal()">Start Attendance Now</button>
-        </div>
-    </section>
+    <!-- Main Container -->
+    <main class="main-container">
+        <!-- Alert Box -->
+        <div id="alert-container"></div>
 
-    <!-- Features Section -->
-    <section class="section" id="features">
-        <div class="section-header">
-            <div class="section-subtitle">Your Complete Solution</div>
-            <h2 class="section-title">All-in-one attendance and HR<br>for your business</h2>
-        </div>
-
-        <div class="features-grid">
-            <div class="feature-card" onclick="openSystemModal()">
-                <div class="feature-icon">
-                    <img src="/assets/time.svg" alt="Time & Attendance">
-                </div>
-                <div class="feature-title">Time & Attendance</div>
-                <div class="feature-desc">Track employee attendance with real-time verification</div>
-            </div>
-            <div class="feature-card" onclick="openSystemModal()">
-                <div class="feature-icon">
-                    <img src="/assets/face.svg" alt="Face Recognition">
-                </div>
-                <div class="feature-title">Face Recognition</div>
-                <div class="feature-desc">AI-powered face scanning for secure authentication</div>
-            </div>
-            <div class="feature-card" onclick="openSystemModal()">
-                <div class="feature-icon">
-                    <img src="/assets/fingerprint.svg" alt="Fingerprint">
-                </div>
-                <div class="feature-title">Fingerprint</div>
-                <div class="feature-desc">Biometric fingerprint verification system</div>
-            </div>
-            <div class="feature-card" onclick="openSystemModal()">
-                <div class="feature-icon">
-                    <img src="/assets/card.svg" alt="RFID / Card">
-                </div>
-                <div class="feature-title">RFID / Card</div>
-                <div class="feature-desc">Support for RFID card and NFC technology</div>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <img src="/assets/reports.svg" alt="Real-time Reports">
-                </div>
-                <div class="feature-title">Real-time Reports</div>
-                <div class="feature-desc">Live monitoring and comprehensive analytics</div>
-            </div>
-        </div>
-
-        <!-- Feature Detail -->
-        <div class="feature-detail">
-            <div class="feature-detail-icon">
-                <img src="/assets/time.svg" alt="Time" style="width: 40px; height: 40px; filter: brightness(0) saturate(0) invert(24%) sepia(89%) saturate(2837%) hue-rotate(216deg) brightness(94%) contrast(96%);">
-            </div>
-            <div class="feature-detail-content">
-                <h3>Time & Attendance Management</h3>
-                <p>Kelola waktu dan kehadiran karyawan dengan mudah. Sistem multi-metode kami mendukung face recognition, fingerprint, dan RFID untuk fleksibilitas maksimal. Data tersimpan otomatis ke database MySQL dengan enkripsi penuh.</p>
-                <a href="javascript:void(0)" class="btn-learn" onclick="openSystemModal()">Try it now →</a>
-            </div>
-        </div>
-    </section>
-
-    <!-- Solutions Section -->
-    <section class="section" id="solutions" style="background: var(--background);">
-        <div class="section-header">
-            <div class="section-subtitle">Solutions for Every Size</div>
-            <h2 class="section-title">HR solutions that grow with<br>your business</h2>
-        </div>
-
-        <div class="solutions-grid">
-            <div class="solution-card" onclick="openSystemModal()">
-                <div class="solution-img">👥</div>
-                <div class="solution-content">
-                    <div class="solution-badge">For 1-5 employees</div>
-                    <h3 class="solution-title">Small Business Solution</h3>
-                    <p class="solution-desc">Perfect untuk startup dan usaha kecil. Single device support dengan cloud backup.</p>
-                    <a href="#" class="btn-learn" onclick="event.stopPropagation(); openSystemModal(); return false;">Learn more →</a>
-                </div>
-            </div>
-
-            <div class="solution-card" onclick="openSystemModal()">
-                <div class="solution-img">🏢</div>
-                <div class="solution-content">
-                    <div class="solution-badge">For 20-49 employees</div>
-                    <h3 class="solution-title">Mid-size Company</h3>
-                    <p class="solution-desc">Multi-device sync, advanced reporting, dan integrasi payroll system.</p>
-                    <a href="#" class="btn-learn" onclick="event.stopPropagation(); openSystemModal(); return false;">Learn more →</a>
-                </div>
-            </div>
-
-            <div class="solution-card" onclick="openSystemModal()">
-                <div class="solution-img">🏭</div>
-                <div class="solution-content">
-                    <div class="solution-badge">For 50-100 employees</div>
-                    <h3 class="solution-title">Enterprise Solution</h3>
-                    <p class="solution-desc">Full-featured dengan multi-lokasi, custom rules, dan dedicated support.</p>
-                    <a href="#" class="btn-learn" onclick="event.stopPropagation(); openSystemModal(); return false;">Learn more →</a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- System Modal -->
-    <div class="modal" id="system-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <div>
-                    <h2 style="font-size: 20px; margin-bottom: 4px;">Attendance System</h2>
-                    <p style="font-size: 13px; opacity: 0.9;">Face • Fingerprint • Card/RFID</p>
-                </div>
-                <button class="modal-close" onclick="closeSystemModal()">×</button>
-            </div>
-
-            <div class="modal-body">
-                <div id="alert-container"></div>
-
-                <div class="nav">
-                    <button class="active" id="nav-login" onclick="switchTab('login')">Attendance</button>
-                    <button id="nav-register" onclick="switchTab('register')">Register</button>
-                    <button id="nav-monitor" onclick="switchTab('monitor')">Monitor</button>
-                </div>
-
-                <!-- TAB 1: ATTENDANCE -->
-                <div id="tab-login" class="tab-content active">
-                    <div class="form-group">
-                        <label style="display: flex; justify-content: space-between; align-items: center;">
-                            <span>Username</span>
-                            <label style="font-size: 12px; font-weight: 400; cursor: pointer;">
-                                <input type="checkbox" id="auto-identify-mode" onchange="toggleAutoIdentifyMode()">
-                                Auto-Identify
-                            </label>
-                        </label>
-                        <input type="text" id="att-username" placeholder="Enter your username (or enable auto-identify)">
+        <!-- ================= TAB 1: PRESENSI ================= -->
+        <div id="tab-login" class="tab-content active">
+            <div class="grid-layout">
+                <!-- Scanner Viewport (Kiri) -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Area Pemindai Biometrik</div>
+                            <div class="card-subtitle">Posisikan wajah Anda di depan kamera untuk verifikasi otomatis</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span class="pulse-dot" id="scan-pulse-dot"></span>
+                            <span id="scan-kiosk-mode-label" style="font-size:12px; font-weight:700; color:var(--success);">Auto-Scan Aktif</span>
+                        </div>
                     </div>
 
+                    <!-- Face View -->
+                    <div id="view-face">
+                        <div class="video-box">
+                            <video id="video-stream" autoplay playsinline muted></video>
+                            <canvas id="face-overlay" style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:4;"></canvas>
+                            <canvas id="photo-canvas" style="display:none;"></canvas>
+                            <div class="face-target"></div>
+                            <div class="scan-laser" id="face-laser"></div>
+                            <div id="face-status">Memuat model AI deteksi wajah...</div>
+                            <div id="countdown-overlay" style="display:none;">3</div>
+                            <div id="camera-fallback" style="display:none; text-align:center; color:#94a3b8; font-size:13px; padding:24px;">
+                                Kamera belum aktif<br>
+                                <button class="btn-outline" style="margin-top:12px;" onclick="initWebcam()">Nyalakan Kamera</button>
+                            </div>
+                        </div>
+
+                        <div class="camera-actions" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                            <div style="font-size:12px; color:var(--text-secondary); display:flex; align-items:center; gap:6px;">
+                                <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--primary);"></span>
+                                <span id="face-engine-status">AI Engine: Menyiapkan...</span>
+                            </div>
+                            <div style="display:flex; gap:8px;">
+                                <button class="btn-outline" id="btn-toggle-autoscan" onclick="toggleAutoScanMode()">Jeda Scan</button>
+                                <button class="btn-outline" onclick="initWebcam()">Muat Ulang Kamera</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fingerprint View -->
+                    <div id="view-fingerprint" style="display:none;">
+                        <div class="fingerprint-zone" onclick="simulateFingerprintTap()">
+                            <div class="sensor-tag">Sensor Biometrik</div>
+                            <h3 style="font-size:16px; margin-bottom:6px;">Pemindai Sidik Jari</h3>
+                            <p id="fp-status-text" style="font-size:13px; color:var(--text-secondary);">Klik area ini untuk simulasi pindai sidik jari</p>
+                        </div>
+                    </div>
+
+                    <!-- Card / RFID View -->
+                    <div id="view-card" style="display:none;">
+                        <div class="card-zone" onclick="simulateCardTap()">
+                            <div class="sensor-tag">Pembaca Kartu</div>
+                            <h3 style="font-size:16px; margin-bottom:6px;">Area Kartu RFID dan NFC</h3>
+                            <p style="font-size:13px; color:var(--text-secondary);">Klik area ini untuk mensimulasikan tap kartu absensi</p>
+                            <div class="card-badge" id="rfid-uid-preview">UID: CARD_9F2A48D1</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control & Submission Panel (Kanan) -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Status Presensi</div>
+                            <div class="card-subtitle">Pilih metode atau biarkan kamera mengenali Anda</div>
+                        </div>
+                    </div>
+
+                    <!-- Method Selection -->
                     <div class="form-group">
-                        <label>Pilih Metode</label>
+                        <label class="form-label">Metode Verifikasi</label>
                         <div class="method-grid" id="login-methods">
                             <div class="method-card selected" onclick="chooseLoginMethod('face')" data-method="face">
-                                <div class="method-icon-small">👤</div>
-                                <div class="method-title-small">Face</div>
+                                <div class="method-title-small">Wajah (Auto)</div>
                             </div>
                             <div class="method-card" onclick="chooseLoginMethod('fingerprint')" data-method="fingerprint">
-                                <div class="method-icon-small">🔍</div>
-                                <div class="method-title-small">Fingerprint</div>
+                                <div class="method-title-small">Sidik Jari</div>
                             </div>
                             <div class="method-card" onclick="chooseLoginMethod('card')" data-method="card">
-                                <div class="method-icon-small">💳</div>
-                                <div class="method-title-small">Card</div>
+                                <div class="method-title-small">Kartu RFID</div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="scanner-container">
-                        <!-- Face View -->
-                        <div id="view-face">
-                            <h4 style="color: var(--text-primary); font-size: 14px;">Face Scanner</h4>
-                            <div class="video-box">
-                                <video id="video-stream" autoplay playsinline muted></video>
-                                <canvas id="photo-canvas"></canvas>
-                                <div class="face-target"></div>
-                                <div class="scan-laser" id="face-laser"></div>
-                                <div id="face-status" style="position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.75); color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; display: none;">Looking for face...</div>
-                                <div id="countdown-overlay" style="position: absolute; inset: 0; background: rgba(37, 99, 235, 0.1); display: none; align-items: center; justify-content: center; font-size: 64px; font-weight: 800; color: var(--primary); text-shadow: 0 2px 8px rgba(0,0,0,0.3);">3</div>
-                                <div id="camera-fallback" style="display:none; color: #94a3b8; font-size: 13px; padding: 20px;">
-                                    📷 Camera inactive<br>
-                                    <button class="btn btn-outline" style="width: auto; padding: 6px 14px; margin: 10px auto;" onclick="initWebcam()">Enable Camera</button>
-                                </div>
-                            </div>
-                            <div style="display: flex; gap: 8px; margin-top: 12px;">
-                                <button class="btn btn-outline" style="flex: 1; margin: 0;" onclick="startAutoScan()">🎯 Auto Scan</button>
-                                <button class="btn btn-outline" style="flex: 1; margin: 0;" onclick="manualCapture()">📸 Capture Now</button>
-                            </div>
-                        </div>
-
-                        <!-- Fingerprint View -->
-                        <div id="view-fingerprint" style="display: none;">
-                            <h4 style="color: var(--text-primary); font-size: 14px;">Fingerprint Scanner</h4>
-                            <div class="fingerprint-touch-area" id="fp-sensor" onclick="simulateFingerprintTap()">🔍</div>
-                            <p id="fp-status-text" style="font-size: 12px; color: var(--text-secondary);">Tap to scan</p>
-                        </div>
-
-                        <!-- Card View -->
-                        <div id="view-card" style="display: none;">
-                            <h4 style="color: var(--text-primary); font-size: 14px;">RFID / Card Reader</h4>
-                            <div class="card-rfid-area" onclick="simulateCardTap()">
-                                <div style="font-size: 40px; margin-bottom: 6px;">💳</div>
-                                <strong style="color: var(--primary); font-size: 14px;">Tap Card Here</strong>
-                                <div id="rfid-uid-preview" style="font-family: monospace; font-size: 13px; color: var(--text-secondary); margin-top: 4px;">UID: CARD_9F2A48D1</div>
-                            </div>
+                    <!-- Kiosk Status Box -->
+                    <div class="kiosk-status-card" id="kiosk-status-card">
+                        <div class="kiosk-status-icon" id="kiosk-status-icon">📷</div>
+                        <div>
+                            <div style="font-size:14px; font-weight:700; color:var(--text-primary);" id="kiosk-status-title">Absen Otomatis</div>
+                            <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;" id="kiosk-status-desc">Arahkan wajah ke kamera. Presensi akan langsung dicatat secara otomatis tanpa perlu menekan tombol apapun.</div>
                         </div>
                     </div>
 
-                    <button class="btn" id="btn-perform-attendance" onclick="submitAttendance()">
-                        <span id="btn-text">Record Attendance</span>
-                    </button>
+                    <!-- Non-face Action Button (Hanya tampil jika metode bukan face) -->
+                    <div id="non-face-action" style="display:none; margin-bottom:16px;">
+                        <button class="btn" id="btn-perform-attendance" onclick="submitAttendance()">
+                            <span id="btn-text">Catat Presensi Sekarang</span>
+                        </button>
+                    </div>
 
-                    <div class="result-box" id="attendance-result">
-                        <div class="result-title" id="result-title">✅ Success</div>
-                        <div class="result-content" id="result-details"></div>
+                    <!-- Result Box -->
+                    <div class="result-card" id="attendance-result">
+                        <div class="result-title" id="result-title">Presensi Berhasil</div>
+                        <div class="result-details" id="result-details"></div>
+                    </div>
+
+                    <div style="margin-top:20px; padding:14px; background:var(--background); border-radius:10px; border:1px solid var(--border); font-size:12px; color:var(--text-secondary); line-height:1.6;">
+                        <strong style="color:var(--text-primary);">Petunjuk Penggunaan:</strong><br>
+                        - Berdirilah di depan kamera dengan pencahayaan memadai.<br>
+                        - Sistem akan otomatis memindai wajah dan mencocokkannya ke database.<br>
+                        - Jika belum terdaftar, buka menu <strong>Pendaftaran Karyawan</strong>.
                     </div>
                 </div>
+            </div>
+        </div>
 
-                <!-- TAB 2: REGISTER -->
-                <div id="tab-register" class="tab-content">
-                    <div class="form-group">
-                        <label for="reg-name">Full Name *</label>
-                        <input type="text" id="reg-name" placeholder="John Doe">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="reg-username">Username *</label>
-                        <input type="text" id="reg-username" placeholder="johndoe">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="reg-email">Email (Optional)</label>
-                        <input type="email" id="reg-email" placeholder="john@company.com">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="reg-password">Password (Optional)</label>
-                        <input type="password" id="reg-password" placeholder="Default: 123456">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Enabled Methods</label>
-                        <div class="method-grid" id="register-methods">
-                            <div class="method-card selected" onclick="toggleRegMethod('face')" data-reg-method="face">
-                                <div class="method-icon-small">👤</div>
-                                <div class="method-title-small">Face</div>
-                            </div>
-                            <div class="method-card selected" onclick="toggleRegMethod('fingerprint')" data-reg-method="fingerprint">
-                                <div class="method-icon-small">🔍</div>
-                                <div class="method-title-small">Fingerprint</div>
-                            </div>
-                            <div class="method-card selected" onclick="toggleRegMethod('card')" data-reg-method="card">
-                                <div class="method-icon-small">💳</div>
-                                <div class="method-title-small">Card</div>
-                            </div>
+        <!-- ================= TAB 2: PENDAFTARAN KARYAWAN ================= -->
+        <div id="tab-register" class="tab-content">
+            <div class="grid-layout">
+                <!-- Data Karyawan (Kiri) -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Informasi Karyawan Baru</div>
+                            <div class="card-subtitle">Isi data akun karyawan untuk didaftarkan ke sistem absensuy</div>
                         </div>
                     </div>
 
-                    <!-- Face Enrollment Section -->
-                    <div id="face-enrollment-section" style="background: var(--background); border-radius: 10px; padding: 16px; margin-bottom: 16px;">
-                        <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 10px;">Face Enrollment</label>
-                        <div class="video-box" style="height: 180px;">
-                            <video id="reg-video" autoplay playsinline muted></video>
-                            <canvas id="reg-canvas" style="display:none;"></canvas>
-                            <div id="reg-face-status" style="position: absolute; top: 8px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.75); color: white; padding: 4px 12px; border-radius: 16px; font-size: 11px; font-weight: 600; display: none;">Position your face</div>
-                        </div>
-                        <div style="display: flex; gap: 8px; margin-top: 10px;">
-                            <button class="btn btn-outline" style="flex:1; margin:0; padding: 8px;" onclick="startRegCamera()">📷 Start Camera</button>
-                            <button class="btn" style="flex:1; margin:0; padding: 8px;" id="btn-capture-face-reg" onclick="captureFaceForRegistration()" disabled>🎯 Capture Face</button>
-                        </div>
-                        <div id="face-enrollment-status" style="margin-top: 8px; font-size: 12px; color: var(--text-secondary);"></div>
+                    <div class="form-group">
+                        <label class="form-label" for="reg-name">Nama Lengkap (Wajib)</label>
+                        <input type="text" id="reg-name" class="form-input" placeholder="Contoh: Budi Santoso">
                     </div>
 
-                    <!-- Card Enrollment Section -->
-                    <div id="card-enrollment-section" style="display:none; background: var(--background); border-radius: 10px; padding: 16px; margin-bottom: 16px;">
-                        <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 10px;">Card Enrollment</label>
-                        <input type="text" id="reg-card-uid" placeholder="Tap card or enter UID manually" style="width: 100%; padding: 10px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 14px;">
-                        <div style="font-size: 11px; color: var(--text-secondary); margin-top: 6px;">Tap RFID card on reader or type UID</div>
+                    <div class="form-group">
+                        <label class="form-label" for="reg-username">Username (Wajib)</label>
+                        <input type="text" id="reg-username" class="form-input" placeholder="Contoh: budi_santoso">
                     </div>
 
-                    <!-- Fingerprint Enrollment Section -->
-                    <div id="fingerprint-enrollment-section" style="display:none; background: var(--background); border-radius: 10px; padding: 16px; margin-bottom: 16px;">
-                        <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 10px;">Fingerprint Enrollment</label>
-                        <input type="text" id="reg-fingerprint" placeholder="Scan fingerprint or enter template ID" style="width: 100%; padding: 10px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 14px;">
-                        <div style="font-size: 11px; color: var(--text-secondary); margin-top: 6px;">Place finger on scanner</div>
+                    <div class="form-group">
+                        <label class="form-label" for="reg-email">Alamat Email (Opsional)</label>
+                        <input type="email" id="reg-email" class="form-input" placeholder="budi@perusahaan.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="reg-password">Kata Sandi (Opsional)</label>
+                        <input type="password" id="reg-password" class="form-input" placeholder="Bawaan: 123456">
                     </div>
 
                     <button class="btn" id="btn-register-user" onclick="submitRegistration()">
-                        <span>Register New User</span>
+                        <span>Daftarkan Karyawan Baru</span>
                     </button>
                 </div>
 
-                <!-- TAB 3: MONITOR -->
-                <div id="tab-monitor" class="tab-content">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                        <h3 style="font-size: 16px;">System Status</h3>
-                        <button class="btn btn-outline" style="width: auto; padding: 6px 12px; font-size: 12px; margin: 0;" onclick="refreshMonitorData()">🔄 Refresh</button>
-                    </div>
-
-                    <div style="background: var(--background); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 18px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px;">
-                            <span>Backend API</span>
-                            <span id="mon-server-status" class="badge badge-success">Checking...</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
-                            <span>Database MySQL</span>
-                            <span id="mon-db-status" class="badge badge-success">Checking...</span>
+                <!-- Perekaman Biometrik (Kanan) -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Perekaman Data Biometrik</div>
+                            <div class="card-subtitle">Pilih metode yang ingin didaftarkan untuk karyawan ini</div>
                         </div>
                     </div>
 
-                    <h3 style="font-size: 14px; margin-bottom: 10px;">Recent Logs</h3>
-                    <div style="background: var(--background); border: 1px solid var(--border); border-radius: 10px; max-height: 220px; overflow-y: auto;" id="logs-container">
-                        <div style="padding: 16px; text-align: center; color: var(--text-secondary); font-size: 13px;">
-                            Loading...
+                    <!-- Pilihan Metode Registrasi -->
+                    <div class="form-group">
+                        <label class="form-label">Metode Aktif</label>
+                        <div class="method-grid" id="register-methods">
+                            <div class="method-card selected" onclick="toggleRegMethod('face')" data-reg-method="face">
+                                <div class="method-title-small">Wajah</div>
+                            </div>
+                            <div class="method-card selected" onclick="toggleRegMethod('fingerprint')" data-reg-method="fingerprint">
+                                <div class="method-title-small">Sidik Jari</div>
+                            </div>
+                            <div class="method-card selected" onclick="toggleRegMethod('card')" data-reg-method="card">
+                                <div class="method-title-small">Kartu RFID</div>
+                            </div>
                         </div>
+                    </div>
+
+                    <!-- Face Enrollment -->
+                    <div id="face-enrollment-section" style="background:var(--background); border-radius:10px; padding:16px; margin-bottom:16px; border:1px solid var(--border);">
+                        <label class="form-label">Perekaman Wajah</label>
+                        <div class="video-box" style="aspect-ratio: 16/9; max-height:220px;">
+                            <video id="reg-video" autoplay playsinline muted></video>
+                            <canvas id="reg-canvas" style="display:none;"></canvas>
+                            <div id="reg-face-status" style="position:absolute; top:10px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.75); color:white; padding:4px 12px; border-radius:16px; font-size:11px; font-weight:600; display:none;">Arahkan wajah ke kamera</div>
+                        </div>
+                        <div style="display:flex; gap:10px; margin-top:12px;">
+                            <button class="btn-outline" style="flex:1;" onclick="startRegCamera()">Buka Kamera</button>
+                            <button class="btn" style="flex:1;" id="btn-capture-face-reg" onclick="captureFaceForRegistration()" disabled>Rekam Wajah</button>
+                        </div>
+                        <div id="face-enrollment-status" style="margin-top:8px; font-size:12px; color:var(--text-secondary); text-align:center;"></div>
+                    </div>
+
+                    <!-- Card Enrollment -->
+                    <div id="card-enrollment-section" style="background:var(--background); border-radius:10px; padding:16px; margin-bottom:16px; border:1px solid var(--border);">
+                        <label class="form-label">Nomor UID Kartu RFID</label>
+                        <input type="text" id="reg-card-uid" class="form-input" placeholder="Tempelkan kartu atau ketik UID kartu">
+                        <div style="font-size:11px; color:var(--text-secondary); margin-top:6px;">Contoh: CARD_9F2A48D1 (atau biarkan terisi otomatis)</div>
+                    </div>
+
+                    <!-- Fingerprint Enrollment -->
+                    <div id="fingerprint-enrollment-section" style="background:var(--background); border-radius:10px; padding:16px; margin-bottom:16px; border:1px solid var(--border);">
+                        <label class="form-label">Template Sidik Jari</label>
+                        <input type="text" id="reg-fingerprint" class="form-input" placeholder="ID Template Sidik Jari">
+                        <div style="font-size:11px; color:var(--text-secondary); margin-top:6px;">Dihasilkan otomatis dari perangkat scanner sidik jari</div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+
+        <!-- ================= TAB 3: MONITORING & RIWAYAT ================= -->
+        <div id="tab-monitor" class="tab-content">
+            <!-- System Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Server Backend API</div>
+                    <div class="stat-value" id="mon-server-status"><span class="badge badge-warning">Memeriksa...</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Database MySQL</div>
+                    <div class="stat-value" id="mon-db-status"><span class="badge badge-warning">Memeriksa...</span></div>
+                </div>
+            </div>
+
+            <!-- Recent Logs Table -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Riwayat Presensi Terbaru</div>
+                        <div class="card-subtitle">Daftar kehadiran real-time yang tersimpan di database absensuy</div>
+                    </div>
+                    <button class="btn-outline" style="width:auto;" onclick="refreshMonitorData()">Segarkan Data</button>
+                </div>
+
+                <div class="logs-list" id="logs-container">
+                    <div style="padding:28px; text-align:center; color:var(--text-secondary); font-size:13px;">
+                        Memuat data riwayat...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB 3.5: LOGIN ADMIN (TERSEMBUNYI) ================= -->
+        <div id="tab-admin-login" class="tab-content">
+            <div class="card" style="max-width:440px; margin:40px auto;">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Login Admin</div>
+                        <div class="card-subtitle">Masukkan username dan kata sandi administrator untuk mengakses panel</div>
+                    </div>
+                </div>
+
+                <form id="admin-login-form" onsubmit="submitAdminLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label" for="admin-login-username">Username Admin</label>
+                        <input type="text" id="admin-login-username" class="form-input" placeholder="Masukkan username" autocomplete="username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="admin-login-password">Kata Sandi</label>
+                        <input type="password" id="admin-login-password" class="form-input" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+                    </div>
+
+                    <div style="display:flex; gap:10px; margin-top:20px;">
+                        <button type="button" class="btn-outline" style="flex:1;" onclick="switchTab('login')">Batal</button>
+                        <button type="submit" class="btn" id="btn-admin-login" style="flex:2;">Masuk ke Panel Admin</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ================= TAB 4: PANEL ADMIN ================= -->
+        <div id="tab-admin" class="tab-content">
+            <!-- Admin KPI Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Karyawan</div>
+                    <div class="stat-value" id="adm-total-users">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Presensi Hari Ini</div>
+                    <div class="stat-value" id="adm-today-attendance">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Face ID Terdaftar</div>
+                    <div class="stat-value" id="adm-face-users">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Status Server & DB</div>
+                    <div class="stat-value" id="adm-sys-status"><span class="badge badge-success">Online</span></div>
+                </div>
+            </div>
+
+            <!-- Admin Sub-navigation -->
+            <div class="subnav-tabs" style="justify-content:space-between; align-items:center; flex-wrap:wrap;">
+                <div style="display:flex; gap:8px;">
+                    <button class="subnav-btn active" id="btn-subnav-users" onclick="switchAdminSubtab('users')">
+                        Manajemen Karyawan
+                    </button>
+                    <button class="subnav-btn" id="btn-subnav-attendance" onclick="switchAdminSubtab('attendance')">
+                        Seluruh Riwayat Presensi
+                    </button>
+                </div>
+                <button class="btn-danger-outline" onclick="logoutAdmin()">Kunci / Keluar Admin</button>
+            </div>
+
+            <!-- Subtab 1: Manajemen Karyawan -->
+            <div id="admin-subtab-users">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Daftar Karyawan Terdaftar</div>
+                            <div class="card-subtitle">Kelola profil, biometrik wajah, dan akun karyawan</div>
+                        </div>
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <input type="text" id="admin-search-users" class="form-input" placeholder="Cari nama / username..." style="width:220px; padding:8px 12px;" oninput="filterAdminUsers()">
+                            <button class="btn" style="width:auto; padding:8px 16px; font-size:13px;" onclick="switchTab('register')">+ Tambah Karyawan</button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nama Lengkap</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Face ID</th>
+                                    <th>Tgl Registrasi</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-table-body">
+                                <tr>
+                                    <td colspan="8" style="text-align:center; padding:24px; color:var(--text-secondary);">Memuat data karyawan...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subtab 2: Seluruh Riwayat Presensi -->
+            <div id="admin-subtab-attendance" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Seluruh Riwayat Presensi</div>
+                            <div class="card-subtitle">Daftar presensi lengkap seluruh karyawan dengan filter dan ekspor CSV</div>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                            <input type="text" id="admin-search-att" class="form-input" placeholder="Cari karyawan..." style="width:180px; padding:8px 12px;" oninput="filterAdminAttendance()">
+                            <select id="admin-filter-method" class="form-input" style="width:140px; padding:8px 12px;" onchange="filterAdminAttendance()">
+                                <option value="">Semua Metode</option>
+                                <option value="face">Wajah</option>
+                                <option value="card">Kartu RFID</option>
+                                <option value="fingerprint">Sidik Jari</option>
+                            </select>
+                            <button class="btn-outline" style="padding:8px 14px; font-size:13px;" onclick="exportAttendanceCSV()">📥 Ekspor CSV</button>
+                            <button class="btn-outline" style="padding:8px 14px; font-size:13px;" onclick="loadAdminData()">🔄 Segarkan</button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Waktu & Tanggal</th>
+                                    <th>Nama Karyawan</th>
+                                    <th>Username</th>
+                                    <th>Metode</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-att-table-body">
+                                <tr>
+                                    <td colspan="7" style="text-align:center; padding:24px; color:var(--text-secondary);">Memuat data presensi...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Compatibility modal element -->
+    <div id="system-modal"></div>
 
     <script>
         // State
@@ -1169,34 +1241,119 @@
         let faceApiModelsLoaded = false;
         let enrolledFaceDescriptor = null;
         let cardUidGenerated = 'CARD_' + Math.floor(10000000 + Math.random() * 90000000).toString(16).toUpperCase();
+        let autoScanActive = true;
+        let isVerifying = false;
+        let cooldownUntil = 0;
+        let lastDetectedBox = null;
+        let adminUsersList = [];
+        let adminAttendanceList = [];
+        let isAdminAuthenticated = false;
+        let brandClickCount = 0;
+        let brandClickTimer = null;
 
-        // Modal control
-        function openSystemModal() {
-            document.getElementById('system-modal').classList.add('active');
-            if (currentMethod === 'face') initWebcam();
-            checkSystemHealth();
+        // Klik 3x pada tulisan "absensuy" untuk membuka Login Panel Admin
+        function handleBrandClick() {
+            brandClickCount++;
+            clearTimeout(brandClickTimer);
+
+            if (brandClickCount >= 3) {
+                brandClickCount = 0;
+                if (isAdminAuthenticated) {
+                    switchTab('admin');
+                } else {
+                    switchTab('admin-login');
+                    setTimeout(() => {
+                        const input = document.getElementById('admin-login-username');
+                        if (input) input.focus();
+                    }, 100);
+                }
+                return;
+            }
+
+            brandClickTimer = setTimeout(() => {
+                if (brandClickCount > 0 && brandClickCount < 3) {
+                    switchTab('login');
+                }
+                brandClickCount = 0;
+            }, 600);
         }
 
-        function closeSystemModal() {
-            document.getElementById('system-modal').classList.remove('active');
-            stopWebcam();
+        async function submitAdminLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('admin-login-username').value.trim();
+            const password = document.getElementById('admin-login-password').value;
+            const btn = document.getElementById('btn-admin-login');
+
+            if (!username || !password) {
+                showNotice('Username dan kata sandi wajib diisi.', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Memverifikasi...';
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, adminOnly: true })
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    isAdminAuthenticated = true;
+                    const navAdmin = document.getElementById('nav-admin');
+                    if (navAdmin) navAdmin.style.display = 'flex';
+                    document.getElementById('admin-login-password').value = '';
+                    showNotice(`Selamat datang, Admin ${data.data.name}!`, 'success');
+                    switchTab('admin');
+                } else {
+                    showNotice(data.message || 'Username atau kata sandi salah.', 'error');
+                }
+            } catch (err) {
+                showNotice('Gagal terhubung ke server backend.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Masuk ke Panel Admin';
+            }
         }
 
-        // Close modal on outside click
-        document.getElementById('system-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'system-modal') closeSystemModal();
-        });
+        function logoutAdmin() {
+            isAdminAuthenticated = false;
+            const navAdmin = document.getElementById('nav-admin');
+            if (navAdmin) navAdmin.style.display = 'none';
+            showNotice('Panel Admin telah dikunci.', 'info');
+            switchTab('login');
+        }
 
-        // Tab switcher
+        // Jam Digital Real-time
+        function updateClock() {
+            const clockEl = document.getElementById('live-clock');
+            if (!clockEl) return;
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            clockEl.textContent = `${dateStr} - ${timeStr} WIB`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Navigasi Tab Utama
         function switchTab(tabId) {
+            if (tabId === 'admin' && !isAdminAuthenticated) {
+                tabId = 'admin-login';
+            }
+
             document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
-            document.querySelectorAll('.nav button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.header-nav .nav-btn').forEach(btn => btn.classList.remove('active'));
 
-            document.getElementById(`tab-${tabId}`).classList.add('active');
-            document.getElementById(`nav-${tabId}`).classList.add('active');
+            const targetTab = document.getElementById(`tab-${tabId}`);
+            const targetBtn = document.getElementById(`nav-${tabId}`);
+            if (targetTab) targetTab.classList.add('active');
+            if (targetBtn) targetBtn.classList.add('active');
 
-            if (tabId === 'login' && currentMethod === 'face') {
-                initWebcam();
+            if (tabId === 'login') {
+                if (currentMethod === 'face') initWebcam();
             } else {
                 stopWebcam();
             }
@@ -1204,41 +1361,397 @@
             if (tabId === 'register') {
                 if (regWebcamStream) {
                     const video = document.getElementById('reg-video');
-                    video.srcObject = regWebcamStream;
-                    video.style.display = 'block';
+                    if (video) {
+                        video.srcObject = regWebcamStream;
+                        video.style.display = 'block';
+                    }
                 }
             }
 
-            if (tabId === 'monitor') refreshMonitorData();
+            if (tabId === 'monitor') {
+                refreshMonitorData();
+            }
+
+            if (tabId === 'admin') {
+                loadAdminData();
+            }
         }
 
-        // Method selection
+        // Web Audio Chime (Suara notifikasi presensi sukses)
+        function playSuccessChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const audioCtx = new AudioCtx();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.12); // A5
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.45);
+            } catch (_) {}
+        }
+
+        // Load Model face-api.js di awal secara otomatis
+        async function loadFaceApiModels() {
+            const engineStatus = document.getElementById('face-engine-status');
+            const faceStatus = document.getElementById('face-status');
+            try {
+                if (engineStatus) engineStatus.textContent = 'AI Engine: Mengunduh model...';
+                if (faceStatus) faceStatus.textContent = 'Memuat model AI deteksi wajah...';
+
+                const MODEL_URL = '/models';
+                await Promise.all([
+                    faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+                    faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+                    faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+                ]);
+
+                faceApiModelsLoaded = true;
+                if (engineStatus) engineStatus.textContent = 'AI Engine: Siap (TinyFace + Landmarks)';
+                if (faceStatus) faceStatus.textContent = 'Arahkan wajah ke kamera...';
+                console.log('✅ Model Face-API berhasil dimuat.');
+            } catch (err) {
+                console.error('Gagal memuat Face-API models:', err);
+                if (engineStatus) engineStatus.textContent = 'AI Engine: Gagal memuat model';
+                if (faceStatus) faceStatus.textContent = 'Gagal memuat model AI. Periksa internet.';
+                showNotice('Gagal memuat model deteksi wajah. Pastikan koneksi internet aktif.', 'error');
+            }
+        }
+
+        // Inisialisasi Kamera Utama & Auto-Scan Loop
+        async function initWebcam() {
+            const video = document.getElementById('video-stream');
+            const fallback = document.getElementById('camera-fallback');
+            const laser = document.getElementById('face-laser');
+            const overlay = document.getElementById('face-overlay');
+
+            if (!navigator.mediaDevices?.getUserMedia) {
+                if (fallback) fallback.style.display = 'block';
+                return;
+            }
+
+            try {
+                if (webcamStream) {
+                    video.srcObject = webcamStream;
+                    video.style.display = 'block';
+                    if (fallback) fallback.style.display = 'none';
+                    if (laser) laser.style.display = 'block';
+                    return;
+                }
+
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: { ideal: 640 }, height: { ideal: 480 } }
+                });
+                webcamStream = stream;
+                video.srcObject = stream;
+                video.style.display = 'block';
+                if (fallback) fallback.style.display = 'none';
+                if (laser) laser.style.display = 'block';
+
+                video.onloadedmetadata = () => {
+                    if (overlay) {
+                        overlay.width = video.videoWidth || 640;
+                        overlay.height = video.videoHeight || 480;
+                    }
+                    startContinuousDetection();
+                };
+            } catch (err) {
+                console.warn('Webcam error:', err.message);
+                if (fallback) fallback.style.display = 'block';
+                if (laser) laser.style.display = 'none';
+                if (video) video.style.display = 'none';
+            }
+        }
+
+        function stopWebcam() {
+            if (webcamStream) {
+                webcamStream.getTracks().forEach(t => t.stop());
+                webcamStream = null;
+            }
+            const laser = document.getElementById('face-laser');
+            if (laser) laser.style.display = 'none';
+        }
+
+        // Loop Deteksi Wajah Real-time & Otomatis Presensi
+        let detectionRunning = false;
+        function startContinuousDetection() {
+            if (detectionRunning) return;
+            detectionRunning = true;
+
+            const video = document.getElementById('video-stream');
+            const overlay = document.getElementById('face-overlay');
+            const faceStatus = document.getElementById('face-status');
+
+            let lastRunTime = 0;
+
+            async function scanLoop(currentTime) {
+                if (!webcamStream || !video || video.paused || video.ended) {
+                    detectionRunning = false;
+                    return;
+                }
+
+                // Jalankan deteksi tiap ~350ms agar performa tetap ringan dan responsif
+                if (faceApiModelsLoaded && currentTime - lastRunTime > 350) {
+                    lastRunTime = currentTime;
+
+                    if (overlay && (overlay.width !== video.videoWidth || overlay.height !== video.videoHeight)) {
+                        overlay.width = video.videoWidth;
+                        overlay.height = video.videoHeight;
+                    }
+
+                    try {
+                        const detection = await faceapi
+                            .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 }))
+                            .withFaceLandmarks()
+                            .withFaceDescriptor();
+
+                        if (overlay) {
+                            const ctx = overlay.getContext('2d');
+                            ctx.clearRect(0, 0, overlay.width, overlay.height);
+
+                            if (detection) {
+                                const box = detection.detection.box;
+                                // Gambar bingkai kotak pendeteksi wajah
+                                ctx.strokeStyle = '#22c55e';
+                                ctx.lineWidth = 3;
+                                ctx.strokeRect(box.x, box.y, box.width, box.height);
+
+                                // Landmark mata, hidung, bibir
+                                faceapi.draw.drawFaceLandmarks(overlay, detection);
+
+                                const now = Date.now();
+                                if (now < cooldownUntil) {
+                                    const sisaDetik = Math.ceil((cooldownUntil - now) / 1000);
+                                    if (faceStatus) faceStatus.textContent = `Presensi tercatat. Siap dalam ${sisaDetik} detik...`;
+                                } else if (!isVerifying && autoScanActive) {
+                                    // Panggil auto attendance!
+                                    triggerAutoFaceAttendance(detection.descriptor);
+                                }
+                            } else {
+                                const now = Date.now();
+                                if (now >= cooldownUntil && !isVerifying) {
+                                    if (faceStatus) faceStatus.textContent = 'Arahkan wajah ke kamera...';
+                                }
+                            }
+                        }
+                    } catch (e) {
+                        // Lewati frame error
+                    }
+                }
+
+                requestAnimationFrame(scanLoop);
+            }
+
+            requestAnimationFrame(scanLoop);
+        }
+
+        // Eksekusi Absensi Wajah Otomatis
+        async function triggerAutoFaceAttendance(descriptor) {
+            isVerifying = true;
+            const faceStatus = document.getElementById('face-status');
+            const kioskCard = document.getElementById('kiosk-status-card');
+            const kioskTitle = document.getElementById('kiosk-status-title');
+            const kioskDesc = document.getElementById('kiosk-status-desc');
+            const kioskIcon = document.getElementById('kiosk-status-icon');
+
+            if (faceStatus) faceStatus.textContent = '🔍 Wajah terdeteksi! Mengidentifikasi identitas...';
+            if (kioskTitle) kioskTitle.textContent = 'Memverifikasi...';
+            if (kioskDesc) kioskDesc.textContent = 'Mencocokkan biometrik wajah ke basis data karyawan...';
+            if (kioskIcon) kioskIcon.textContent = '⏳';
+
+            try {
+                const response = await fetch('/api/attendance/identify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        method: 'face',
+                        verificationData: Array.from(descriptor),
+                        deviceId: 'KIOSK_AUTO_FACE_SCANNER'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    playSuccessChime();
+
+                    const dateObj = new Date(data.data.timestamp);
+                    const timeStr = dateObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    const dateStr = dateObj.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+                    if (data.data.alreadyAttended) {
+                        displayResult(true, `Halo, ${data.data.userName}!\nAnda sudah melakukan presensi sebelumnya.\nWaktu: ${timeStr} WIB\nStatus: Hadir`);
+                        showNotice(`Halo ${data.data.userName}, presensi Anda sudah tercatat hari ini.`, 'info');
+                    } else {
+                        displayResult(true, `Selamat Datang, ${data.data.userName}!\nUsername: @${data.data.username}\nWaktu: ${timeStr} WIB (${dateStr})\nMetode: Pengenalan Wajah Otomatis\nAkurasi: ${data.data.verification?.confidence || 98}%\nStatus: Hadir ✅`);
+                        showNotice(`Presensi berhasil dicatat untuk ${data.data.userName}!`, 'success');
+                    }
+
+                    if (kioskTitle) kioskTitle.textContent = `Halo, ${data.data.userName}!`;
+                    if (kioskDesc) kioskDesc.textContent = `Presensi berhasil dicatat pukul ${timeStr} WIB.`;
+                    if (kioskIcon) kioskIcon.textContent = '✅';
+
+                    // Cooldown 6 detik sebelum scan orang berikutnya
+                    cooldownUntil = Date.now() + 6000;
+                    refreshMonitorData();
+                } else {
+                    displayResult(false, data.message || 'Wajah tidak cocok dengan karyawan manapun.');
+                    showNotice(data.message || 'Wajah tidak terdaftar di sistem.', 'error');
+                    if (kioskTitle) kioskTitle.textContent = 'Wajah Tidak Dikenali';
+                    if (kioskDesc) kioskDesc.textContent = 'Silakan lakukan pendaftaran karyawan terlebih dahulu.';
+                    if (kioskIcon) kioskIcon.textContent = '❌';
+
+                    // Jeda 3 detik agar tidak spam error terus menerus
+                    cooldownUntil = Date.now() + 3000;
+                }
+            } catch (err) {
+                console.error('Auto attend error:', err);
+                displayResult(false, 'Gagal terhubung ke server backend.');
+                cooldownUntil = Date.now() + 3000;
+            } finally {
+                isVerifying = false;
+            }
+        }
+
+        // Toggle Jeda / Lanjutkan Auto-Scan
+        function toggleAutoScanMode() {
+            autoScanActive = !autoScanActive;
+            const btn = document.getElementById('btn-toggle-autoscan');
+            const dot = document.getElementById('scan-pulse-dot');
+            const label = document.getElementById('scan-kiosk-mode-label');
+
+            if (autoScanActive) {
+                btn.textContent = 'Jeda Scan';
+                dot.style.background = '#22c55e';
+                label.textContent = 'Auto-Scan Aktif';
+                label.style.color = 'var(--success)';
+                showNotice('Auto-scan wajah diaktifkan.', 'info');
+            } else {
+                btn.textContent = 'Mulai Scan';
+                dot.style.background = '#94a3b8';
+                label.textContent = 'Scan Dijeda';
+                label.style.color = 'var(--secondary)';
+                showNotice('Auto-scan wajah dijeda.', 'warning');
+            }
+        }
+
+        // Pemilihan Metode Presensi
         function chooseLoginMethod(method) {
             currentMethod = method;
-            capturedFaceImage = null; // Reset
 
             document.querySelectorAll('#login-methods .method-card').forEach(c => {
                 c.classList.toggle('selected', c.getAttribute('data-method') === method);
             });
 
-            document.getElementById('view-face').style.display = method === 'face' ? 'block' : 'none';
-            document.getElementById('view-fingerprint').style.display = method === 'fingerprint' ? 'block' : 'none';
-            document.getElementById('view-card').style.display = method === 'card' ? 'block' : 'none';
+            const viewFace = document.getElementById('view-face');
+            const viewFp = document.getElementById('view-fingerprint');
+            const viewCard = document.getElementById('view-card');
+            const nonFaceAction = document.getElementById('non-face-action');
+            const kioskCard = document.getElementById('kiosk-status-card');
+
+            if (viewFace) viewFace.style.display = method === 'face' ? 'block' : 'none';
+            if (viewFp) viewFp.style.display = method === 'fingerprint' ? 'block' : 'none';
+            if (viewCard) viewCard.style.display = method === 'card' ? 'block' : 'none';
 
             if (method === 'face') {
                 initWebcam();
+                if (nonFaceAction) nonFaceAction.style.display = 'none';
+                if (kioskCard) kioskCard.style.display = 'flex';
             } else {
                 stopWebcam();
+                if (nonFaceAction) nonFaceAction.style.display = 'block';
+                if (kioskCard) kioskCard.style.display = 'none';
             }
 
-            document.getElementById('attendance-result').style.display = 'none';
+            const resBox = document.getElementById('attendance-result');
+            if (resBox) resBox.style.display = 'none';
         }
 
+        // Presensi Manual (RFID / Fingerprint)
+        async function submitAttendance() {
+            const btn = document.getElementById('btn-perform-attendance');
+            const btnText = document.getElementById('btn-text');
+
+            let verificationPayload = null;
+            if (currentMethod === 'fingerprint') {
+                verificationPayload = 'FP_SCAN_SIMULATION_' + Date.now();
+            } else if (currentMethod === 'card') {
+                verificationPayload = cardUidGenerated;
+            } else {
+                return;
+            }
+
+            btn.disabled = true;
+            btnText.innerHTML = '<span class="loading-spinner"></span> Menyimpan presensi...';
+
+            try {
+                const response = await fetch('/api/attendance/identify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        method: currentMethod,
+                        verificationData: verificationPayload,
+                        deviceId: 'KIOSK_MANUAL_TAP'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    playSuccessChime();
+                    const metodeNama = data.data.method === 'fingerprint' ? 'Sidik Jari' : 'Kartu RFID';
+                    displayResult(true, `Nama: ${data.data.userName} (@${data.data.username})\nMetode: ${metodeNama}\nWaktu: ${new Date(data.data.timestamp).toLocaleString('id-ID')}\nStatus: Hadir ✅`);
+                    showNotice('Presensi berhasil dicatat!', 'success');
+                    refreshMonitorData();
+                } else {
+                    displayResult(false, data.message || 'Verifikasi kartu / sidik jari gagal.');
+                    showNotice(data.message || 'Gagal verifikasi presensi', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                displayResult(false, 'Gagal terhubung ke backend server.');
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = 'Catat Presensi Sekarang';
+            }
+        }
+
+        function simulateFingerprintTap() {
+            const statusText = document.getElementById('fp-status-text');
+            statusText.textContent = 'Memindai sidik jari...';
+            statusText.style.color = 'var(--primary)';
+
+            setTimeout(() => {
+                statusText.textContent = 'Sidik jari cocok. Menyimpan absensi otomatis...';
+                statusText.style.color = 'var(--success)';
+                submitAttendance();
+            }, 600);
+        }
+
+        function simulateCardTap() {
+            cardUidGenerated = 'CARD_' + Math.floor(10000000 + Math.random() * 90000000).toString(16).toUpperCase();
+            updateCardDisplay();
+            showNotice(`Kartu RFID terdeteksi: ${cardUidGenerated}. Menyimpan presensi...`, 'success');
+            setTimeout(() => submitAttendance(), 400);
+        }
+
+        function updateCardDisplay() {
+            const el = document.getElementById('rfid-uid-preview');
+            if (el) el.textContent = 'UID: ' + cardUidGenerated;
+        }
+
+        // ================= PENDAFTARAN KARYAWAN =================
         function toggleRegMethod(method) {
             const index = registeredMethodsList.indexOf(method);
             if (index > -1) {
                 if (registeredMethodsList.length === 1) {
-                    showNotice('Need at least 1 method!', 'warning');
+                    showNotice('Minimal harus memilih 1 metode absensi!', 'warning');
                     return;
                 }
                 registeredMethodsList.splice(index, 1);
@@ -1276,20 +1789,14 @@
                 video.style.display = 'block';
                 if (statusEl) statusEl.style.display = 'block';
                 if (!faceApiModelsLoaded) {
-                    if (statusEl) statusEl.textContent = 'Loading models...';
-                    const M = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model';
-                    await Promise.all([
-                        faceapi.nets.tinyFaceDetector.loadFromUri(M),
-                        faceapi.nets.faceLandmark68Net.loadFromUri(M),
-                        faceapi.nets.faceRecognitionNet.loadFromUri(M)
-                    ]);
-                    faceApiModelsLoaded = true;
+                    await loadFaceApiModels();
                 }
-                if (statusEl) statusEl.textContent = 'Ready';
+                if (statusEl) statusEl.textContent = 'Kamera Siap';
                 btnCapture.disabled = false;
             } catch (err) {
                 console.error('Reg camera:', err);
-                if (statusEl) statusEl.textContent = 'Camera error';
+                if (statusEl) statusEl.textContent = 'Gagal membuka kamera';
+                showNotice('Tidak dapat mengakses kamera pendaftaran.', 'error');
             }
         }
 
@@ -1298,291 +1805,37 @@
             const statusText = document.getElementById('face-enrollment-status');
             const regStatusEl = document.getElementById('reg-face-status');
             if (!regWebcamStream || video.videoWidth === 0) {
-                showNotice('Start camera first!', 'error');
+                showNotice('Buka kamera terlebih dahulu.', 'error');
                 return;
             }
             try {
-                if (regStatusEl) regStatusEl.textContent = 'Analyzing...';
+                if (regStatusEl) regStatusEl.textContent = 'Menganalisis wajah...';
                 const all = await faceapi
                     .detectAllFaces(video, new faceapi.TinyFaceDetectorOptions())
                     .withFaceLandmarks()
                     .withFaceDescriptors();
+
                 if (all.length === 0) {
-                    if (statusText) statusText.textContent = '❌ No face detected';
-                    showNotice('No face found!', 'error');
+                    if (statusText) statusText.textContent = 'Wajah tidak terdeteksi. Posisikan wajah tepat di depan kamera.';
+                    showNotice('Wajah tidak ditemukan.', 'error');
                     return;
                 }
                 if (all.length > 1) {
-                    if (statusText) statusText.textContent = `❌ ${all.length} faces - only 1 allowed`;
-                    showNotice('Hanya 1 wajah!', 'error');
+                    if (statusText) statusText.textContent = `Terdeteksi ${all.length} wajah. Hanya satu wajah yang diperbolehkan.`;
+                    showNotice('Hanya satu wajah yang diperbolehkan.', 'error');
                     return;
                 }
                 enrolledFaceDescriptor = Array.from(all[0].descriptor);
-                if (statusText) statusText.textContent = `✅ Captured (${enrolledFaceDescriptor.length}D)`;
-                if (regStatusEl) regStatusEl.textContent = '✓ Captured';
-                showNotice('Face enrolled!', 'success');
+                if (statusText) statusText.textContent = `Sampel wajah berhasil direkam (${enrolledFaceDescriptor.length} dimensi)`;
+                if (regStatusEl) regStatusEl.textContent = 'Wajah Terekam ✅';
+                showNotice('Data biometrik wajah berhasil direkam.', 'success');
             } catch (err) {
                 console.error('Capture:', err);
-                if (statusText) statusText.textContent = '❌ ' + err.message;
-                showNotice('Capture failed', 'error');
+                if (statusText) statusText.textContent = 'Gagal: ' + err.message;
+                showNotice('Gagal merekam wajah: ' + err.message, 'error');
             }
         }
 
-        // Webcam
-        async function initWebcam() {
-            const video = document.getElementById('video-stream');
-            const fallback = document.getElementById('camera-fallback');
-            const laser = document.getElementById('face-laser');
-
-            if (!navigator.mediaDevices?.getUserMedia) {
-                if (fallback) fallback.style.display = 'block';
-                return;
-            }
-
-            try {
-                if (webcamStream) {
-                    video.srcObject = webcamStream;
-                    video.style.display = 'block';
-                    if (fallback) fallback.style.display = 'none';
-                    if (laser) laser.style.display = 'block';
-                    return;
-                }
-
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { width: { ideal: 480 }, height: { ideal: 360 } }
-                });
-                webcamStream = stream;
-                video.srcObject = stream;
-                video.style.display = 'block';
-                if (fallback) fallback.style.display = 'none';
-                if (laser) laser.style.display = 'block';
-            } catch (err) {
-                console.warn('Webcam error:', err.message);
-                if (fallback) fallback.style.display = 'block';
-                if (laser) laser.style.display = 'none';
-                video.style.display = 'none';
-            }
-        }
-
-        function stopWebcam() {
-            if (webcamStream) {
-                webcamStream.getTracks().forEach(t => t.stop());
-                webcamStream = null;
-            }
-            const laser = document.getElementById('face-laser');
-            if (laser) laser.style.display = 'none';
-        }
-
-        function captureWebcamFrame() {
-            const video = document.getElementById('video-stream');
-            const canvas = document.getElementById('photo-canvas');
-            if (webcamStream && video.videoWidth > 0) {
-                canvas.width = video.videoWidth;
-                canvas.height = video.videoHeight;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                return canvas.toDataURL('image/jpeg', 0.8);
-            }
-            return 'data:image/jpeg;base64,' + btoa('simulated_face_snapshot_' + Date.now());
-        }
-
-        // Auto scan instant capture
-        let capturedFaceImage = null;
-        let isScanning = false;
-        async function startAutoScan() {
-            const video = document.getElementById('video-stream');
-            if (!webcamStream || video.videoWidth === 0) {
-                showNotice('Camera not ready', 'error');
-                return;
-            }
-
-            if (isScanning) return; // Prevent multiple simultaneous scans
-            isScanning = true;
-
-            const statusEl = document.getElementById('face-status');
-            
-            statusEl.style.display = 'block';
-            statusEl.textContent = 'Scanning...';
-            statusEl.style.background = 'rgba(37, 99, 235, 0.9)';
-
-            // Instant capture
-            capturedFaceImage = captureWebcamFrame();
-            
-            statusEl.textContent = '✓ Face captured!';
-            statusEl.style.background = 'rgba(22, 163, 74, 0.9)';
-            
-            showNotice('Face captured! Ready to record.', 'success');
-
-            setTimeout(() => {
-                statusEl.style.display = 'none';
-                isScanning = false;
-            }, 1200);
-        }
-
-        // Manual instant capture
-        function manualCapture() {
-            const video = document.getElementById('video-stream');
-            if (!webcamStream || video.videoWidth === 0) {
-                showNotice('Camera not ready', 'error');
-                return;
-            }
-
-            capturedFaceImage = captureWebcamFrame();
-            
-            const statusEl = document.getElementById('face-status');
-            statusEl.style.display = 'block';
-            statusEl.textContent = '✓ Captured!';
-            statusEl.style.background = 'rgba(22, 163, 74, 0.9)';
-            
-            setTimeout(() => {
-                statusEl.style.display = 'none';
-            }, 1500);
-
-            showNotice('Face captured!', 'success');
-        }
-
-        // Sensors
-        function simulateFingerprintTap() {
-            const sensor = document.getElementById('fp-sensor');
-            const statusText = document.getElementById('fp-status-text');
-            sensor.classList.add('scanning');
-            statusText.textContent = 'Scanning...';
-            statusText.style.color = 'var(--primary)';
-
-            setTimeout(() => {
-                sensor.classList.remove('scanning');
-                statusText.textContent = 'Verified! Click "Record Attendance"';
-                statusText.style.color = 'var(--success)';
-            }, 600);
-        }
-
-        function simulateCardTap() {
-            cardUidGenerated = 'CARD_' + Math.floor(10000000 + Math.random() * 90000000).toString(16).toUpperCase();
-            updateCardDisplay();
-            showNotice(`Card detected: ${cardUidGenerated}`, 'success');
-        }
-
-        function updateCardDisplay() {
-            const el = document.getElementById('rfid-uid-preview');
-            if (el) el.textContent = 'UID: ' + cardUidGenerated;
-        }
-
-        let autoIdentifyMode = false;
-        function toggleAutoIdentifyMode() {
-            const checkbox = document.getElementById('auto-identify-mode');
-            autoIdentifyMode = checkbox.checked;
-            const usernameInput = document.getElementById('att-username');
-            const usernameLabel = document.querySelector('label[for="att-username"] span');
-            
-            if (autoIdentifyMode) {
-                usernameInput.disabled = true;
-                usernameInput.placeholder = 'System will identify you automatically';
-                usernameLabel.textContent = 'Auto-Identify Mode';
-                usernameLabel.style.color = 'var(--primary)';
-                showNotice('Auto-identify enabled. Scan & attendance will auto-submit.', 'info');
-            } else {
-                usernameInput.disabled = false;
-                usernameInput.placeholder = 'Enter your username';
-                usernameLabel.textContent = 'Username';
-                usernameLabel.style.color = 'inherit';
-            }
-        }
-
-        // Submit attendance (manual or auto)
-        async function submitAttendance() {
-            const usernameInput = document.getElementById('att-username');
-            const username = usernameInput.value.trim();
-            const btn = document.getElementById('btn-perform-attendance');
-            const btnText = document.getElementById('btn-text');
-
-            // Auto-identify mode tidak perlu username
-            if (!autoIdentifyMode && !username) {
-                showNotice('Enter username first!', 'error');
-                usernameInput.focus();
-                return;
-            }
-
-            let verificationPayload = null;
-            if (currentMethod === 'face') {
-                if (!capturedFaceImage) {
-                    showNotice('Capture face first! Click "Auto Scan" or "Capture Now"', 'warning');
-                    return;
-                }
-                verificationPayload = capturedFaceImage;
-            } else if (currentMethod === 'fingerprint') {
-                verificationPayload = 'FP_TEMPLATE_' + username + '_' + Date.now();
-            } else if (currentMethod === 'card') {
-                verificationPayload = cardUidGenerated;
-            }
-
-            btn.disabled = true;
-            btnText.innerHTML = '<span class="loading-spinner"></span> Processing...';
-
-            try {
-                // If face method, verify descriptor
-                let verificationPayload = null;
-                if (currentMethod === 'face') {
-                    if (!faceApiModelsLoaded) {
-                        const M = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model';
-                        await Promise.all([
-                            faceapi.nets.tinyFaceDetector.loadFromUri(M),
-                            faceapi.nets.faceLandmark68Net.loadFromUri(M),
-                            faceapi.nets.faceRecognitionNet.loadFromUri(M)
-                        ]);
-                        faceApiModelsLoaded = true;
-                    }
-                    const video = document.getElementById('video-stream');
-                    const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
-                        .withFaceLandmarks()
-                        .withFaceDescriptor();
-                    
-                    if (!detection) {
-                        showNotice('Face not detected during verification!', 'error');
-                        btn.disabled = false;
-                        btnText.textContent = 'Record Attendance';
-                        return;
-                    }
-                    verificationPayload = Array.from(detection.descriptor);
-                } else if (currentMethod === 'fingerprint') {
-                    verificationPayload = 'FP_TEMPLATE_' + username + '_' + Date.now();
-                } else if (currentMethod === 'card') {
-                    verificationPayload = cardUidGenerated;
-                }
-
-                // Auto-identify: gunakan endpoint /identify tanpa username
-                if (autoIdentifyMode) {
-                    verificationPayload = Array.from(detection.descriptor);
-                    const response = await fetch('/api/attendance/identify', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            method: currentMethod,
-                            verificationData: verificationPayload,
-                            deviceId: 'TERMINAL_KIOSK_01'
-                        })
-                    });
-                } else {
-
-                const data = await response.json();
-
-                if (response.ok && data.success) {
-                    displayResult(true, `Name: ${data.data.userName} (${data.data.username})\nMethod: ${data.data.method.toUpperCase()}\nTime: ${new Date(data.data.timestamp).toLocaleString('id-ID')}\nStatus: Present`);
-                    showNotice('Attendance recorded!', 'success');
-                } else {
-                    displayResult(false, data.message || 'Failed to record');
-                    showNotice(data.message || 'Verification failed', 'error');
-                }
-            } catch (err) {
-                console.error('Fetch error:', err);
-                displayResult(true, `(Offline Simulation)\nUsername: ${username}\nMethod: ${currentMethod.toUpperCase()}\nTime: ${new Date().toLocaleString('id-ID')}\nNote: Run "npm start" to save to MySQL.`);
-                showNotice('Saved in offline mode', 'warning');
-            } finally {
-                btn.disabled = false;
-                btnText.textContent = 'Record Attendance';
-            }
-        }
-
-        // Submit registration
         async function submitRegistration() {
             const name = document.getElementById('reg-name').value.trim();
             const username = document.getElementById('reg-username').value.trim();
@@ -1591,23 +1844,24 @@
             const btn = document.getElementById('btn-register-user');
 
             if (!name || !username) {
-                showNotice('Name and username required!', 'error');
+                showNotice('Nama lengkap dan username wajib diisi.', 'error');
                 return;
             }
 
             btn.disabled = true;
-            btn.innerHTML = '<span class="loading-spinner"></span> Registering...';
+            const btnText = btn.querySelector('span');
+            if (btnText) btnText.textContent = 'Menyimpan data...';
 
             if (registeredMethodsList.includes('face') && !enrolledFaceDescriptor) {
-                showNotice('Capture face first!', 'warning');
+                showNotice('Harap rekam sampel wajah terlebih dahulu.', 'warning');
                 btn.disabled = false;
-                btn.innerHTML = '<span>Register New User</span>';
+                if (btnText) btnText.textContent = 'Daftarkan Karyawan Baru';
                 return;
             }
 
-            const cardUid = registeredMethodsList.includes('card') ? 
+            const cardUid = registeredMethodsList.includes('card') ?
                 (document.getElementById('reg-card-uid').value.trim() || cardUidGenerated) : null;
-            const fpData = registeredMethodsList.includes('fingerprint') ? 
+            const fpData = registeredMethodsList.includes('fingerprint') ?
                 (document.getElementById('reg-fingerprint').value.trim() || `FP_${username}_${Date.now()}`) : null;
 
             try {
@@ -1629,59 +1883,52 @@
                 const data = await response.json();
 
                 if (response.ok && data.success) {
-                    showNotice(`User "${data.data.name}" registered!`, 'success');
+                    showNotice(`Karyawan "${data.data.name}" berhasil didaftarkan.`, 'success');
                     document.getElementById('reg-name').value = '';
                     document.getElementById('reg-username').value = '';
                     document.getElementById('reg-email').value = '';
                     document.getElementById('reg-password').value = '';
-                    document.getElementById('att-username').value = username;
+                    enrolledFaceDescriptor = null;
+                    const statusText = document.getElementById('face-enrollment-status');
+                    if (statusText) statusText.textContent = 'Belum ada sampel wajah direkam';
                     setTimeout(() => switchTab('login'), 1200);
                 } else {
-                    showNotice(data.message || 'Registration failed', 'error');
+                    showNotice(data.message || 'Pendaftaran gagal', 'error');
                 }
             } catch (err) {
-                showNotice('Failed to connect to backend. Start Node.js server.', 'error');
+                showNotice('Gagal terhubung ke server backend.', 'error');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<span>Register New User</span>';
+                if (btnText) btnText.textContent = 'Daftarkan Karyawan Baru';
             }
         }
 
-        // Monitor
+        // ================= MONITORING & STATISTIK =================
         async function checkSystemHealth() {
             const monServer = document.getElementById('mon-server-status');
             const monDb = document.getElementById('mon-db-status');
+            const admSys = document.getElementById('adm-sys-status');
 
             try {
                 const res = await fetch('/api/health');
                 if (res.ok) {
                     const health = await res.json();
-                    if (monServer) {
-                        monServer.className = 'badge badge-success';
-                        monServer.textContent = 'Online';
-                    }
-                    
+                    if (monServer) monServer.innerHTML = '<span class="badge badge-success">Online & Aktif</span>';
                     if (monDb) {
                         if (health.database === 'connected') {
-                            monDb.className = 'badge badge-success';
-                            monDb.textContent = 'Connected';
+                            monDb.innerHTML = '<span class="badge badge-success">MySQL Terhubung</span>';
                         } else {
-                            monDb.className = 'badge badge-warning';
-                            monDb.textContent = 'Not Connected';
+                            monDb.innerHTML = '<span class="badge badge-warning">MySQL Terputus</span>';
                         }
                     }
+                    if (admSys) admSys.innerHTML = '<span class="badge badge-success">Online & Terhubung</span>';
                     return;
                 }
             } catch (_) {}
 
-            if (monServer) {
-                monServer.className = 'badge badge-warning';
-                monServer.textContent = 'Offline';
-            }
-            if (monDb) {
-                monDb.className = 'badge badge-warning';
-                monDb.textContent = 'Offline';
-            }
+            if (monServer) monServer.innerHTML = '<span class="badge badge-warning">Offline</span>';
+            if (monDb) monDb.innerHTML = '<span class="badge badge-warning">Offline</span>';
+            if (admSys) admSys.innerHTML = '<span class="badge badge-danger">Offline</span>';
         }
 
         async function refreshMonitorData() {
@@ -1689,26 +1936,37 @@
             const logsContainer = document.getElementById('logs-container');
 
             try {
-                const res = await fetch('/api/attendance/recent?limit=8');
+                const res = await fetch('/api/attendance/recent?limit=15');
                 if (res.ok) {
                     const data = await res.json();
                     const logs = data.data || [];
                     if (logs.length === 0) {
-                        logsContainer.innerHTML = '<div style="padding: 16px; text-align: center; color: var(--text-secondary); font-size: 13px;">No attendance records</div>';
+                        logsContainer.innerHTML = '<div style="padding:28px; text-align:center; color:var(--text-secondary); font-size:13px;">Belum ada riwayat kehadiran tercatat hari ini.</div>';
                         return;
                     }
 
                     logsContainer.innerHTML = logs.map(l => {
-                        const userName = l.user ? l.user.name : `User #${l.userId}`;
-                        const time = new Date(l.createdAt || l.timestamp).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-                        const methodBadge = l.method === 'face' ? '👤 Face' : l.method === 'fingerprint' ? '🔍 Fingerprint' : '💳 Card';
+                        const userName = l.user ? l.user.name : `Pengguna #${l.userId}`;
+                        const username = l.user ? `@${l.user.username}` : '';
+                        const dateObj = new Date(l.createdAt || l.timestamp);
+                        const timeStr = dateObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                        const dateStr = dateObj.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
+                        const methodBadge = l.method === 'face' ? 'Wajah' : l.method === 'fingerprint' ? 'Sidik Jari' : 'Kartu RFID';
+                        const initials = userName.charAt(0).toUpperCase();
+
                         return `
-                            <div class="log-item">
-                                <div>
-                                    <strong>${userName}</strong>
-                                    <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">${new Date(l.createdAt || l.timestamp).toLocaleDateString('id-ID')} ${time}</div>
+                            <div class="log-row">
+                                <div class="log-user">
+                                    <div class="log-avatar">${initials}</div>
+                                    <div>
+                                        <strong>${userName}</strong> <span style="font-size:12px; color:var(--text-secondary);">${username}</span>
+                                        <div class="log-meta">${dateStr} - Pukul ${timeStr} WIB</div>
+                                    </div>
                                 </div>
-                                <span class="badge badge-primary">${methodBadge}</span>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span class="badge badge-primary">${methodBadge}</span>
+                                    <span class="badge badge-success">Hadir</span>
+                                </div>
                             </div>
                         `;
                     }).join('');
@@ -1716,7 +1974,212 @@
                 }
             } catch (_) {}
 
-            logsContainer.innerHTML = '<div style="padding: 16px; text-align: center; color: var(--text-secondary); font-size: 13px;">Backend not active</div>';
+            logsContainer.innerHTML = '<div style="padding:28px; text-align:center; color:var(--text-secondary); font-size:13px;">Server backend belum aktif. Pastikan server sudah dijalankan.</div>';
+        }
+
+        // ================= PANEL ADMIN =================
+        function switchAdminSubtab(tabName) {
+            document.querySelectorAll('.subnav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('btn-subnav-' + tabName).classList.add('active');
+
+            document.getElementById('admin-subtab-users').style.display = tabName === 'users' ? 'block' : 'none';
+            document.getElementById('admin-subtab-attendance').style.display = tabName === 'attendance' ? 'block' : 'none';
+        }
+
+        async function loadAdminData() {
+            await checkSystemHealth();
+
+            try {
+                // 1. Ambil seluruh users
+                const resUsers = await fetch('/api/auth/users');
+                if (resUsers.ok) {
+                    const uData = await resUsers.json();
+                    adminUsersList = uData.data || [];
+                    renderAdminUsersTable(adminUsersList);
+
+                    document.getElementById('adm-total-users').textContent = adminUsersList.length;
+                    const faceCount = adminUsersList.filter(u => u.hasFace).length;
+                    document.getElementById('adm-face-users').textContent = faceCount;
+                }
+
+                // 2. Ambil seluruh attendance logs
+                const resAtt = await fetch('/api/attendance/all');
+                if (resAtt.ok) {
+                    const aData = await resAtt.json();
+                    adminAttendanceList = aData.data || [];
+                    renderAdminAttendanceTable(adminAttendanceList);
+
+                    // Hitung presensi hari ini
+                    const todayStr = new Date().toISOString().slice(0, 10);
+                    const todayCount = adminAttendanceList.filter(a => {
+                        const d = new Date(a.createdAt || a.timestamp).toISOString().slice(0, 10);
+                        return d === todayStr;
+                    }).length;
+                    document.getElementById('adm-today-attendance').textContent = todayCount;
+                }
+            } catch (err) {
+                console.error('Failed to load admin data:', err);
+                showNotice('Gagal memuat data admin dari server.', 'error');
+            }
+        }
+
+        function renderAdminUsersTable(users) {
+            const tbody = document.getElementById('admin-users-table-body');
+            if (!tbody) return;
+
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-secondary);">Tidak ada data karyawan ditemukan.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = users.map(u => {
+                const faceBadge = u.hasFace ?
+                    '<span class="badge badge-success">Terekam (128D)</span>' :
+                    '<span class="badge badge-secondary">Belum Ada</span>';
+                const dateStr = u.createdAt ? new Date(u.createdAt).toLocaleDateString('id-ID') : '-';
+
+                return `
+                    <tr>
+                        <td><strong>#${u.id}</strong></td>
+                        <td>${u.name}</td>
+                        <td><code>@${u.username}</code></td>
+                        <td>${u.email || '-'}</td>
+                        <td><span class="badge badge-primary">${u.role || 'user'}</span></td>
+                        <td>${faceBadge}</td>
+                        <td>${dateStr}</td>
+                        <td>
+                            <button class="btn-danger-outline" onclick="deleteUser(${u.id}, '${u.name}')">
+                                🗑️ Hapus
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterAdminUsers() {
+            const keyword = document.getElementById('admin-search-users').value.toLowerCase().trim();
+            const filtered = adminUsersList.filter(u =>
+                (u.name && u.name.toLowerCase().includes(keyword)) ||
+                (u.username && u.username.toLowerCase().includes(keyword)) ||
+                (u.email && u.email.toLowerCase().includes(keyword))
+            );
+            renderAdminUsersTable(filtered);
+        }
+
+        async function deleteUser(id, name) {
+            if (!confirm(`Apakah Anda yakin ingin menghapus karyawan "${name}"? Seluruh riwayat presensinya juga akan dihapus.`)) {
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/auth/users/${id}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    showNotice(`Karyawan "${name}" berhasil dihapus.`, 'success');
+                    loadAdminData();
+                } else {
+                    showNotice(data.message || 'Gagal menghapus karyawan.', 'error');
+                }
+            } catch (err) {
+                showNotice('Gagal menghubungi server.', 'error');
+            }
+        }
+
+        function renderAdminAttendanceTable(logs) {
+            const tbody = document.getElementById('admin-att-table-body');
+            if (!tbody) return;
+
+            if (logs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-secondary);">Tidak ada riwayat presensi tercatat.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = logs.map(l => {
+                const userName = l.user ? l.user.name : `Pengguna #${l.userId}`;
+                const username = l.user ? `@${l.user.username}` : '-';
+                const dateObj = new Date(l.createdAt || l.timestamp);
+                const timeStr = dateObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const dateStr = dateObj.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+                const methodBadge = l.method === 'face' ?
+                    '<span class="badge badge-primary">Wajah</span>' :
+                    l.method === 'fingerprint' ?
+                    '<span class="badge badge-warning">Sidik Jari</span>' :
+                    '<span class="badge badge-secondary">Kartu RFID</span>';
+
+                return `
+                    <tr>
+                        <td>#${l.id}</td>
+                        <td>${dateStr} - <strong>${timeStr} WIB</strong></td>
+                        <td><strong>${userName}</strong></td>
+                        <td><code>${username}</code></td>
+                        <td>${methodBadge}</td>
+                        <td><span class="badge badge-success">Hadir</span></td>
+                        <td>
+                            <button class="btn-danger-outline" onclick="deleteAttendanceLog(${l.id})">
+                                🗑️ Hapus
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterAdminAttendance() {
+            const keyword = document.getElementById('admin-search-att').value.toLowerCase().trim();
+            const methodFilter = document.getElementById('admin-filter-method').value;
+
+            const filtered = adminAttendanceList.filter(l => {
+                const nameMatch = (l.user?.name && l.user.name.toLowerCase().includes(keyword)) ||
+                                  (l.user?.username && l.user.username.toLowerCase().includes(keyword));
+                const methodMatch = !methodFilter || l.method === methodFilter;
+                return (keyword === '' || nameMatch) && methodMatch;
+            });
+            renderAdminAttendanceTable(filtered);
+        }
+
+        async function deleteAttendanceLog(id) {
+            if (!confirm('Hapus catatan presensi ini?')) return;
+
+            try {
+                const res = await fetch(`/api/attendance/${id}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    showNotice('Catatan presensi berhasil dihapus.', 'success');
+                    loadAdminData();
+                } else {
+                    showNotice(data.message || 'Gagal menghapus catatan.', 'error');
+                }
+            } catch (err) {
+                showNotice('Gagal menghubungi server.', 'error');
+            }
+        }
+
+        function exportAttendanceCSV() {
+            if (adminAttendanceList.length === 0) {
+                showNotice('Tidak ada data presensi untuk diekspor.', 'warning');
+                return;
+            }
+
+            const headers = ['ID', 'Nama Karyawan', 'Username', 'Metode', 'Tanggal', 'Jam (WIB)', 'Status'];
+            const rows = adminAttendanceList.map(l => {
+                const userName = l.user ? `"${l.user.name.replace(/"/g, '""')}"` : `User_${l.userId}`;
+                const username = l.user ? l.user.username : '';
+                const dateObj = new Date(l.createdAt || l.timestamp);
+                const tgl = dateObj.toLocaleDateString('id-ID');
+                const jam = dateObj.toLocaleTimeString('id-ID');
+                return [l.id, userName, username, l.method, tgl, jam, l.status];
+            });
+
+            const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', `riwayat_presensi_${new Date().toISOString().slice(0, 10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            showNotice('File CSV riwayat presensi berhasil diunduh.', 'success');
         }
 
         // Helpers
@@ -1726,8 +2189,8 @@
             const details = document.getElementById('result-details');
 
             box.style.display = 'block';
-            box.className = 'result-box ' + (success ? '' : 'error-res');
-            title.textContent = success ? '✅ Success!' : '❌ Failed';
+            box.className = 'result-card ' + (success ? '' : 'error-res');
+            title.textContent = success ? 'Presensi Berhasil Dicatat' : 'Verifikasi Gagal';
             title.style.color = success ? 'var(--success)' : 'var(--error)';
             details.textContent = message;
         }
@@ -1746,8 +2209,14 @@
             }, 3500);
         }
 
-        // Init
-        updateCardDisplay();
+        // Jalankan saat halaman selesai dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            updateCardDisplay();
+            loadFaceApiModels().then(() => {
+                initWebcam();
+            });
+            checkSystemHealth();
+        });
     </script>
 </body>
 </html>

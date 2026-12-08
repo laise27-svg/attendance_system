@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Face Detection Test - Fase 1</title>
-    <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <title>absensuy - Pengujian Deteksi Wajah</title>
+    <script defer src="/assets/face-api.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -161,39 +161,39 @@
 </head>
 <body>
     <div class="container">
-        <h1>🧪 Face Detection Prototype - Fase 1</h1>
-        <p style="margin-bottom: 20px; color: #94a3b8; font-size: 14px;">Test face-api.js: detection, landmark, recognition</p>
+        <h1>absensuy - Pengujian Biometrik Wajah</h1>
+        <p style="margin-bottom: 20px; color: #94a3b8; font-size: 14px;">Uji coba modul deteksi wajah, landmark, dan perbandingan biometrik</p>
 
-        <div class="status" id="status">⏳ Loading face-api.js models...</div>
+        <div class="status" id="status">Memuat model deteksi wajah...</div>
 
         <div class="controls">
-            <button id="btn-start" onclick="startCamera()" disabled>📷 Start Camera</button>
-            <button id="btn-capture-a" onclick="captureFace('A')" disabled>🎯 Capture Person A</button>
-            <button id="btn-capture-b" onclick="captureFace('B')" disabled>🎯 Capture Person B</button>
-            <button class="success" id="btn-compare" onclick="compareFaces()" disabled>⚖️ Compare A vs B</button>
-            <button class="secondary" onclick="resetTest()">🔄 Reset</button>
+            <button id="btn-start" onclick="startCamera()" disabled>Nyalakan Kamera</button>
+            <button id="btn-capture-a" onclick="captureFace('A')" disabled>Ambil Wajah A</button>
+            <button id="btn-capture-b" onclick="captureFace('B')" disabled>Ambil Wajah B</button>
+            <button class="success" id="btn-compare" onclick="compareFaces()" disabled>Bandingkan Wajah A dan B</button>
+            <button class="secondary" onclick="resetTest()">Reset Pengujian</button>
         </div>
 
         <div class="video-grid">
             <div class="video-box">
-                <h3>Live Camera</h3>
+                <h3>Kamera Langsung</h3>
                 <video id="video" autoplay playsinline muted></video>
                 <canvas id="overlay"></canvas>
             </div>
             <div class="video-box">
-                <h3>Last Captured</h3>
+                <h3>Wajah Terakhir Diambil</h3>
                 <canvas id="captured"></canvas>
             </div>
         </div>
 
         <div class="result" id="result-box" style="display: none;">
-            <h3>Comparison Result</h3>
+            <h3>Hasil Perbandingan</h3>
             <div id="result-content"></div>
         </div>
 
         <div class="result">
-            <h3>Console Log</h3>
-            <div id="log">Waiting...</div>
+            <h3>Log Konsol</h3>
+            <div id="log">Menunggu inisialisasi...</div>
         </div>
     </div>
 
@@ -213,7 +213,7 @@
         function log(msg, type = 'info') {
             const logEl = document.getElementById('log');
             const timestamp = new Date().toLocaleTimeString();
-            const prefix = type === 'error' ? '❌' : type === 'success' ? '✅' : '📝';
+            const prefix = type === 'error' ? '[ERROR]' : type === 'success' ? '[SUKSES]' : '[INFO]';
             logEl.textContent += `\n[${timestamp}] ${prefix} ${msg}`;
             logEl.scrollTop = logEl.scrollHeight;
             console.log(msg);
@@ -230,8 +230,8 @@
         // Load Models
         async function loadModels() {
             try {
-                log('Loading face detection models...');
-                const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model';
+                log('Memuat model deteksi wajah...');
+                const MODEL_URL = '/models';
                 
                 await Promise.all([
                     faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
@@ -240,27 +240,27 @@
                 ]);
 
                 modelsLoaded = true;
-                log('Models loaded successfully!', 'success');
-                setStatus('✅ Models ready! Click "Start Camera"', 'success');
+                log('Model berhasil dimuat!', 'success');
+                setStatus('Model siap. Silakan klik Nyalakan Kamera', 'success');
                 document.getElementById('btn-start').disabled = false;
             } catch (err) {
-                log('Failed to load models: ' + err.message, 'error');
-                setStatus('❌ Failed to load models. Check console.', 'error');
+                log('Gagal memuat model: ' + err.message, 'error');
+                setStatus('Gagal memuat model. Periksa koneksi internet.', 'error');
             }
         }
 
         // Start Camera
         async function startCamera() {
             try {
-                log('Requesting camera access...');
+                log('Meminta izin akses kamera...');
                 videoStream = await navigator.mediaDevices.getUserMedia({ 
                     video: { width: 640, height: 480 } 
                 });
                 video.srcObject = videoStream;
                 
                 video.addEventListener('play', () => {
-                    log('Camera started!', 'success');
-                    setStatus('✅ Camera active. Detecting faces...', 'success');
+                    log('Kamera berhasil diaktifkan!', 'success');
+                    setStatus('Kamera aktif. Mengidentifikasi wajah...', 'success');
                     
                     // Setup overlay canvas
                     overlay.width = video.videoWidth;
@@ -274,7 +274,7 @@
                 });
             } catch (err) {
                 log('Camera error: ' + err.message, 'error');
-                setStatus('❌ Camera access denied', 'error');
+                setStatus('Akses kamera ditolak.', 'error');
             }
         }
 
@@ -310,14 +310,14 @@
                     .withFaceDescriptors();
 
                 if (allDetections.length === 0) {
-                    log('No face detected! Position your face in frame.', 'error');
-                    setStatus('❌ No face detected', 'error');
+                    log('Wajah tidak terdeteksi. Posisikan wajah di dalam bingkai.', 'error');
+                    setStatus('Wajah tidak terdeteksi.', 'error');
                     return;
                 }
 
                 if (allDetections.length > 1) {
-                    log(`Detected ${allDetections.length} faces! Only 1 person allowed.`, 'error');
-                    setStatus('❌ Harus 1 wajah saja!', 'error');
+                    log(`Terdeteksi ${allDetections.length} wajah. Hanya satu orang yang diperbolehkan.`, 'error');
+                    setStatus('Hanya satu wajah yang diperbolehkan.', 'error');
                     return;
                 }
 
@@ -327,10 +327,10 @@
                 const descriptor = detection.descriptor;
                 if (person === 'A') {
                     faceDescriptorA = descriptor;
-                    log(`Person A captured! Descriptor: ${descriptor.length} dimensions`, 'success');
+                    log(`Wajah A berhasil diambil. Dimensi: ${descriptor.length}`, 'success');
                 } else {
                     faceDescriptorB = descriptor;
-                    log(`Person B captured! Descriptor: ${descriptor.length} dimensions`, 'success');
+                    log(`Wajah B berhasil diambil. Dimensi: ${descriptor.length}`, 'success');
                 }
 
                 // Draw captured face
@@ -345,7 +345,7 @@
                 ctx.lineWidth = 3;
                 ctx.strokeRect(box.x, box.y, box.width, box.height);
 
-                setStatus(`✅ Person ${person} captured`, 'success');
+                setStatus(`Wajah ${person} berhasil diambil`, 'success');
 
                 // Enable compare if both captured
                 if (faceDescriptorA && faceDescriptorB) {
@@ -353,7 +353,7 @@
                 }
             } catch (err) {
                 log('Capture error: ' + err.message, 'error');
-                setStatus('❌ Capture failed', 'error');
+                setStatus('Pengambilan foto wajah gagal.', 'error');
             }
         }
 
@@ -379,26 +379,26 @@
             resultBox.style.display = 'block';
             resultContent.innerHTML = `
                 <div class="result-item ${isSamePerson ? 'match' : 'nomatch'}">
-                    <strong>Result:</strong> ${isSamePerson ? '✅ SAME PERSON' : '❌ DIFFERENT PERSON'}
+                    <strong>Hasil:</strong> ${isSamePerson ? 'ORANG YANG SAMA (COCOK)' : 'ORANG BERBEDA (TIDAK COCOK)'}
                 </div>
                 <div class="result-item">
-                    <strong>Euclidean Distance:</strong> ${distance.toFixed(4)}<br>
-                    <strong>Similarity:</strong> ${similarity}%<br>
-                    <strong>Threshold:</strong> ${DISTANCE_THRESHOLD} (lower = more similar)
+                    <strong>Jarak Euclidean:</strong> ${distance.toFixed(4)}<br>
+                    <strong>Tingkat Kemiripan:</strong> ${similarity}%<br>
+                    <strong>Ambang Batas (Threshold):</strong> ${DISTANCE_THRESHOLD} (semakin kecil = semakin mirip)
                 </div>
                 <div class="descriptor-preview">
-                    <strong>Person A descriptor (first 10):</strong><br>
+                    <strong>Deskriptor Wajah A (10 fitur pertama):</strong><br>
                     ${Array.from(faceDescriptorA).slice(0, 10).map(v => v.toFixed(3)).join(', ')}...
                 </div>
                 <div class="descriptor-preview">
-                    <strong>Person B descriptor (first 10):</strong><br>
+                    <strong>Deskriptor Wajah B (10 fitur pertama):</strong><br>
                     ${Array.from(faceDescriptorB).slice(0, 10).map(v => v.toFixed(3)).join(', ')}...
                 </div>
             `;
 
             setStatus(isSamePerson ? 
-                `✅ MATCH! Distance: ${distance.toFixed(4)}` : 
-                `❌ NO MATCH. Distance: ${distance.toFixed(4)}`, 
+                `COCOK. Jarak Euclidean: ${distance.toFixed(4)}` : 
+                `TIDAK COCOK. Jarak Euclidean: ${distance.toFixed(4)}`, 
                 isSamePerson ? 'success' : 'error'
             );
         }
@@ -413,14 +413,28 @@
             const ctx = captured.getContext('2d');
             ctx.clearRect(0, 0, captured.width, captured.height);
             
-            log('Test reset. Ready for new captures.');
-            setStatus('✅ Reset complete. Capture faces again.', 'success');
+            log('Pengujian di-reset. Siap untuk pengambilan sampel baru.');
+            setStatus('Reset selesai. Silakan ambil foto wajah kembali.', 'success');
         }
 
         // Init on page load
+        async function waitForFaceApiAndLoad() {
+            let attempts = 0;
+            while (typeof faceapi === 'undefined' && attempts < 50) {
+                await new Promise(r => setTimeout(r, 200));
+                attempts++;
+            }
+            if (typeof faceapi === 'undefined') {
+                log('face-api script failed to load. Pastikan terhubung ke internet.', 'error');
+                setStatus('Library gagal dimuat. Periksa koneksi internet.', 'error');
+                return;
+            }
+            loadModels();
+        }
+
         window.addEventListener('load', () => {
             document.getElementById('log').textContent = 'Initializing...';
-            loadModels();
+            waitForFaceApiAndLoad();
         });
     </script>
 </body>

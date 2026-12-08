@@ -9,7 +9,9 @@ router.post('/identify', (req, res, next) => AttendanceController.identifyAndRec
 // Public / Kiosk friendly endpoints
 router.post('/', optionalAuth, (req, res, next) => AttendanceController.recordAttendance(req, res, next));
 router.get('/recent', (req, res, next) => AttendanceController.getRecentLogs(req, res, next));
+router.get('/all', (req, res, next) => AttendanceController.getAllLogs(req, res, next));
 router.get('/stats', (req, res, next) => AttendanceController.getAttendanceStats(req, res, next));
+router.delete('/:id', (req, res, next) => AttendanceController.deleteAttendance(req, res, next));
 
 // User specific attendance
 router.get('/user/:userId', optionalAuth, (req, res, next) => AttendanceController.getUserAttendance(req, res, next));
