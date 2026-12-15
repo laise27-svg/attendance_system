@@ -1765,9 +1765,20 @@
         // Aktifkan/matikan tampilan khusus admin (kiosk disembunyikan)
         function applyAdminMode(active) {
             document.body.classList.toggle('admin-mode', active);
-            if (active) stopWebcam();
+            if (active) {
+                stopWebcam();
+                stopRegisterWebcam();
+            }
             const navAdmin = document.getElementById('nav-admin');
             if (navAdmin) navAdmin.style.display = active ? 'flex' : 'none';
+        }
+
+        // Matikan kamera pendaftaran (dipakai saat masuk mode admin)
+        function stopRegisterWebcam() {
+            if (regWebcamStream) {
+                regWebcamStream.getTracks().forEach(t => t.stop());
+                regWebcamStream = null;
+            }
         }
 
         // Pulihkan sesi admin dari sessionStorage setelah refresh
@@ -1992,6 +2003,10 @@
                 const stream = await navigator.mediaDevices.getUserMedia({
                     video: { width: { ideal: 640 }, height: { ideal: 480 } }
                 });
+                if (isAdminAuthenticated) {
+                    stream.getTracks().forEach(t => t.stop());
+                    return;
+                }
                 webcamStream = stream;
                 video.srcObject = stream;
                 video.style.display = 'block';
@@ -2275,9 +2290,14 @@
                     video.style.display = 'block';
                     return;
                 }
-                regWebcamStream = await navigator.mediaDevices.getUserMedia({
+                const regStream = await navigator.mediaDevices.getUserMedia({
                     video: { width: { ideal: 640 }, height: { ideal: 480 } }
                 });
+                if (isAdminAuthenticated) {
+                    regStream.getTracks().forEach(t => t.stop());
+                    return;
+                }
+                regWebcamStream = regStream;
                 video.srcObject = regWebcamStream;
                 video.style.display = 'block';
                 if (statusEl) statusEl.style.display = 'block';
@@ -2887,8 +2907,8 @@
         }
 
         // Jalankan saat halaman selesai dimuat
-        window.addEventListener('DOMContentLoaded', () => {
-            restoreAdminSession();
+        window.addEventListener('DOMContentLoaded', async () => {
+            await restoreAdminSession();
             loadFaceApiModels().then(() => {
                 if (!isAdminAuthenticated) initWebcam();
             });
