@@ -19,6 +19,34 @@ const sequelize = new Sequelize(dbName, dbUser, dbPassword, {
   }
 });
 
+/**
+ * Buat akun admin bawaan bila belum ada satu pun admin.
+ * Password wajib diganti setelah login pertama.
+ */
+async function seedDefaultAdmin() {
+  // require di dalam fungsi untuk menghindari circular dependency models <-> config
+  const { User } = require('../models');
+
+  const adminCount = await User.count({ where: { role: 'admin' } });
+  if (adminCount > 0) return;
+
+  const username = process.env.ADMIN_USERNAME || 'admin';
+  const password = process.env.ADMIN_PASSWORD || 'admin123';
+
+  await User.create({
+    name: 'Administrator',
+    username,
+    email: `${username}@attendance.local`,
+    password,
+    role: 'admin',
+    registeredMethods: [],
+    isActive: true
+  });
+
+  console.log(`[seed] Akun admin bawaan dibuat: ${username} / ${password}`);
+  console.log('[seed] Segera ganti kata sandi admin setelah login pertama.');
+}
+
 async function initDatabase() {
   try {
     // 1. Pastikan database MySQL dibuat terlebih dahulu jika belum ada
@@ -31,18 +59,19 @@ async function initDatabase() {
     await connection.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\`;`);
     await connection.end();
 
-    // 2. Autentikasi dan Sinkronisasi tabel Sequelize
+    // 2. Autentikasi dan sinkronisasi tabel Sequelize
     await sequelize.authenticate();
-    console.log('🔗 Database authenticated');
+    console.log('[db] Database authenticated');
     await sequelize.sync({ alter: false });
-    console.log('✅ Database MySQL terhubung dan tabel disinkronkan.');
+    console.log('[db] MySQL terhubung dan tabel tersinkron.');
+
+    await seedDefaultAdmin();
     return true;
   } catch (error) {
-    console.warn('⚠️ Gagal terhubung ke MySQL:', error.message);
-    console.warn('💡 Tip: Jika menggunakan Laragon/XAMPP, pastikan service MySQL sudah di-Start.');
+    console.warn('[db] Gagal terhubung ke MySQL:', error.message);
+    console.warn('[db] Tip: Jika memakai Laragon/XAMPP, pastikan service MySQL sudah jalan.');
     return false;
   }
 }
 
 module.exports = { sequelize, initDatabase };
-
