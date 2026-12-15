@@ -1765,6 +1765,7 @@
         // Aktifkan/matikan tampilan khusus admin (kiosk disembunyikan)
         function applyAdminMode(active) {
             document.body.classList.toggle('admin-mode', active);
+            if (active) stopWebcam();
             const navAdmin = document.getElementById('nav-admin');
             if (navAdmin) navAdmin.style.display = active ? 'flex' : 'none';
         }
@@ -1782,8 +1783,8 @@
                 const data = await res.json();
                 if (data.success && data.data && data.data.role === 'admin') {
                     isAdminAuthenticated = true;
-                    const navAdmin = document.getElementById('nav-admin');
-                    if (navAdmin) navAdmin.style.display = 'flex';
+                    applyAdminMode(true);
+                    switchTab('admin');
                 } else {
                     sessionStorage.removeItem('absensuy_admin_token');
                     adminToken = null;
@@ -1846,8 +1847,7 @@
                     isAdminAuthenticated = true;
                     adminToken = data.data.token;
                     sessionStorage.setItem('absensuy_admin_token', adminToken);
-                    const navAdmin = document.getElementById('nav-admin');
-                    if (navAdmin) navAdmin.style.display = 'flex';
+                    applyAdminMode(true);
                     document.getElementById('admin-login-password').value = '';
                     showNotice(`Selamat datang, Admin ${data.data.name}!`, 'success');
                     switchTab('admin');
@@ -1866,8 +1866,7 @@
             isAdminAuthenticated = false;
             adminToken = null;
             sessionStorage.removeItem('absensuy_admin_token');
-            const navAdmin = document.getElementById('nav-admin');
-            if (navAdmin) navAdmin.style.display = 'none';
+            applyAdminMode(false);
             showNotice('Panel Admin telah dikunci.', 'info');
             switchTab('login');
         }
@@ -1888,6 +1887,10 @@
         function switchTab(tabId) {
             if (tabId === 'admin' && !isAdminAuthenticated) {
                 tabId = 'admin-login';
+            }
+
+            if (isAdminAuthenticated && tabId !== 'admin' && tabId !== 'admin-login') {
+                tabId = 'admin';
             }
 
             document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
@@ -2887,7 +2890,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             restoreAdminSession();
             loadFaceApiModels().then(() => {
-                initWebcam();
+                if (!isAdminAuthenticated) initWebcam();
             });
             checkSystemHealth();
             refreshMonitorData();
