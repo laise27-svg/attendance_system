@@ -1143,6 +1143,15 @@
             margin-top: 3px;
         }
 
+        /* Mode Admin: sembunyikan seluruh fitur kiosk */
+        body.admin-mode #nav-login,
+        body.admin-mode #nav-register,
+        body.admin-mode #nav-monitor,
+        body.admin-mode .welcome-row,
+        body.admin-mode .topbar-search {
+            display: none !important;
+        }
+
         /* Compatibility Shim for Modal */
         #system-modal { display: none !important; }
 
@@ -1748,10 +1757,16 @@
             sessionStorage.removeItem('absensuy_admin_token');
             adminToken = null;
             isAdminAuthenticated = false;
-            const navAdmin = document.getElementById('nav-admin');
-            if (navAdmin) navAdmin.style.display = 'none';
+            applyAdminMode(false);
             showNotice('Sesi admin berakhir. Silakan login kembali.', 'warning');
             switchTab('admin-login');
+        }
+
+        // Aktifkan/matikan tampilan khusus admin (kiosk disembunyikan)
+        function applyAdminMode(active) {
+            document.body.classList.toggle('admin-mode', active);
+            const navAdmin = document.getElementById('nav-admin');
+            if (navAdmin) navAdmin.style.display = active ? 'flex' : 'none';
         }
 
         // Pulihkan sesi admin dari sessionStorage setelah refresh
